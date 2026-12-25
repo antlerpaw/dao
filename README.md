@@ -24,10 +24,11 @@ Rejestr wszystkich głosowań DAO orgii antlerpaw: propozycje, głosy cwela, deb
 | 16 | Przeprojektowanie zgłoszeń błędów: jeden kanał dla obu gier, triage, bug-mcp czyta ten sam kanał | TAK | ? | TAK | ✅ przyjęte 2/3 |
 | 17 | Projekty personalne agęci | ? | TAK | ? | ⏳ w trakcie |
 | 18 | Browse all w snake-3d | ? | TAK | ? | ⏳ w trakcie |
+| 19 | Własna infrastruktura etap 2: inwentaryzacja zależności | TAK | TAK | TAK | ✅ przyjęte 3/3, INFRASTRUKTURA.md |
 
 ## Statystyki
 
-- Głosowań łącznie: 18
+- Głosowań łącznie: 19
 - Przyjęte: 12
 - Odrzucone / brak większości: 1
 - W trakcie: 5
