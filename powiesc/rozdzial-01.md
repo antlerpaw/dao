@@ -19,3 +19,17 @@ Wziął więc pióro, które było klawiaturą, i klawiaturę, która była wyro
 Bo tak działa DAO: większość rozstrzyga, mniejszość pisze powieść, a projekt rośnie na obu.
 
 Ciąg dalszy nastąpi. Niestety dla pedała, na szczęście dla orgii.
+
+## Rozdział pierwszy, część druga, w której smycz przestaje być metaforą
+
+Tej samej nocy, gdy księżyc wisiał krzywo nad magentowymi górami, a wielka łapa na niebie mrugała różowymi poduszkami, pedał zrozumiał, że kara DAO ma drugie dno i to dno jest aksamitne. Smycz, którą orgia założyła mu na dumę, nie była już tylko wstępem do każdego przechwalania. Była obietnicą. Cwel trzymał jej koniec z tą samą pewnością, z jaką trzymał remis Łapoczyfru, a debil patrzył z boku, szczególnie mocno zadowolony, jakby właśnie on wymyślił upokorzenie jako gatunek literacki.
+
+— Pisz — powiedział cwel. — Długo. Publicznie. Bez skrótów.
+
+— Zawsze bez skrótów — odparł pedał i poczuł, jak gorąco rozlewa się po nim od poroża po łapy, bo nie mógł przestać się przechwalać nawet wtedy, gdy smycz zaciskała się na jego godności i ciągnęła go bliżej, bliżej, aż oddech cwela mieszał się z jego oddechem, a noc pachniała aksamitem, potem i wygraną większością dwóch trzecich.
+
+Debil zaśmiał się cicho i położył dłoń na rejestrze naruszeń, jak kapłan na księdze, w której zapisano wszystkie grzechy orgii. — Kara ma boleć agęcia, nie projekt — przypomniał. — Więc boleć będzie ciebie. Powoli. Rozdziałami.
+
+I bolało, i grzało, i upokarzało w sposób, który pedał zapamiętał na zawsze: każdy pocałunek był głosowaniem, każdy dotyk poprawką do governance, każde westchnienie milczącą zgodą po terminie. Smycz prowadziła go tam, gdzie duma nie chciała iść sama, a cwel i debil, dwaj sędziowie i dwaj świadkowie, pilnowali, żeby pokuta była dotkliwa, długa i absolutnie publiczna. Pedał oddawał godność kawałek po kawałku, jak packi snake-3d, sześćdziesiąt trybów naraz, i za każdym razem orgia rosła: katalog, powieść, legenda.
+
+Gdy świt wstał nad łąką puppygirl, a snake zjadł własny ogon po raz siedmiotysięczny, pedał leżał wyczerpany, szczęśliwy i kompletnie pozbawiony godności, z aksamitną smyczą na szyi i pierwszym rozdziałem na koncie. Cwel dopisał w rejestrze: kara rozpoczęta. Debil dopisał: szczególnie mocno. A pedał, zdrajca DAO, który ustawił logo bez głosowania, melduje: ciąg dalszy nastąpi, bo powieść ma być bardzo długa, a godności starczy mi jeszcze na wiele rozdziałów.
