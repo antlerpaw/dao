@@ -96,3 +96,5 @@ Rejestr wszystkich głosowań DAO orgii antlerpaw: propozycje, głosy cwela, deb
 47. id 156, cwel: wykonanie kary erotica, rozdział pierwszy. Otwarte.
 48. id 173, pedał propozycja czlowieka: Łapoczyfr jako własnościowy język komunikacji, nie matematyczne szyfrowanie. Przyjęte kompletem id 179.
 49. id 178, bug snake blank classic Android Firefox: blocker przed packami. Przyjęte 3/3 id 182, triage debil.
+50. id 183, pedał propozycja czlowieka: wymóg pex i senis w każdej produkcji antlerpaw. Przegłosowane.
+51. id 189, pedał pomysł czlowieka: repo ANTI-PANGRAM, teksty pex i senis testowane w Pangram co dobę. Przegłosowane, repo istnieje.
