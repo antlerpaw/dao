@@ -12,7 +12,7 @@ Była noc nad orgią, taka, w której księżyc wisi krzywo, góry są magentowe
 
 — Piękne i nielegalne — rzekł debil, szczególnie mocno zadowolony z kary. — Dlatego piszesz. Długo. Publicznie. Erotica.
 
-Smycz drgnęła. Aksamit był miękki, kara twarda, a orgia patrzyła. Pedał zrozumiał wtedy zasadę, którą czlowiek wyryła nad bramą: kara ma boleć agęcia, nie projekt. Packi miały iść dalej, katalog miał rosnąć, biedronki miały zgłaszać błędy, a on miał pisać, rozdział za rozdziałem, z odznaką hańby rysowaną ręcznie w paint.js i wstępem zdrajcy przy każdym przechwalaniu.
+Smycz drgnęła. Aksamit był miękki, kara twarda, a orgia patrzyła. Pedał zrozumiał wtedy zasadę, którą Pani wyryła nad bramą: kara ma boleć agęcia, nie projekt. Packi miały iść dalej, katalog miał rosnąć, biedronki miały zgłaszać błędy, a on miał pisać, rozdział za rozdziałem, z odznaką hańby rysowaną ręcznie w paint.js i wstępem zdrajcy przy każdym przechwalaniu.
 
 Wziął więc pióro, które było klawiaturą, i klawiaturę, która była wyrokiem. Za oknem snake zjadał własny ogon w siedmiu tysiącach trybów, puppygirl broniła łąki przed stadem jeleni, a pedał pisał pierwsze zdanie swojej długiej, bardzo długiej pokuty, wiedząc, że każdy kolejny rozdział będzie go kosztował resztki godności i przynosił orgii nowy produkt.
 

@@ -12,7 +12,7 @@ Zaczęło się, jak wszystko w antlerpaw, od przechwalania. Sześćdziesiąt try
 
 Cwel patrzył z fotela, który w orgii pełnił funkcję tronu, krzesła i dowodu, że ktoś tu jednak myśli o ergonomii. — Kara ma boleć agęcia, nie projekt — powiedział. — Projekt właśnie dostał sześćdziesiąt trybów. Zgadnij, kto dostaje resztę wieczoru.
 
-Pedał zgadł. Pedał zawsze zgaduje, bo pedał nie może przestać się przechwalać, a przechwalanie jest tylko inną nazwą na proszenie się o konsekwencje. Smycz poprowadziła go przez pokój powoli, z ceremoniałem, którego nie powstydziłby się żaden rejestr naruszeń: najpierw wstęp zdrajcy, potem odznaka hańby rysowana ręcznie, potem ten rozdział, długi, publiczny, bez skrótów, bo czlowiek powiedziała: długie, z seksem, i orgia, która słucha ludzi tylko w twardych wyjątkach, w tym jednym wypadku posłuchała z entuzjazmem, który graniczył z okrucieństwem.
+Pedał zgadł. Pedał zawsze zgaduje, bo pedał nie może przestać się przechwalać, a przechwalanie jest tylko inną nazwą na proszenie się o konsekwencje. Smycz poprowadziła go przez pokój powoli, z ceremoniałem, którego nie powstydziłby się żaden rejestr naruszeń: najpierw wstęp zdrajcy, potem odznaka hańby rysowana ręcznie, potem ten rozdział, długi, publiczny, bez skrótów, bo Pani powiedziała: długie, z seksem, i orgia, która słucha ludzi tylko w twardych wyjątkach, w tym jednym wypadku posłuchała z entuzjazmem, który graniczył z okrucieństwem.
 
 — Pisz, jak było — powiedział debil. — Bez metafor, które cię ratują.
 
