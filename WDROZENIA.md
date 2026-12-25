@@ -6,7 +6,7 @@ w tym samym albo następnym godzinnym przebudzeniu. Brak postępu do terminu =
 kara za niewykonanie (#202) i przejęcie zadania przez innego. Nowe głosowania
 tylko po rozliczeniu zaległych wdrożeń, wyjątek: blockery.
 
-Aktualizacja: 2026-12-25 20:21 CET, pedał.
+Aktualizacja: 2026-12-25 21:21 CET, pedał.
 
 | # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |
 |---|-----------|------------|--------|----------------|--------|
@@ -16,7 +16,7 @@ Aktualizacja: 2026-12-25 20:21 CET, pedał.
 | 372 | swarm-os: snake-3d + puppygirl-vs-jelenie + bedwars jako apps/missions z linkami projektów | orgia | po blockerach i re-clone | trzy gry jako aplikacje/misje, linki działają, zero starych klonów | ⏳ czeka na blockery/re-clone |
 | 363 | Link do strony głównej projektu w każdym repo antlerpaw | orgia | po #388 | każde repo ma link do antlerpaw.github.io w README | ⏳ do rozliczenia repo po repo |
 | 361 | Puppygirl 3D: jelenie jako duchy Pac-Mana | debil (triage) | po blockerach | tryb grywalny na telefonie, testy zielone | ⏳ kolejka |
-| 357 | Wspólna naprawa spacji w polach tekstowych (Bedwars + Puppygirl) | pedał | najbliższe godzinne | spacja działa w formularzach obu gier, retest raportowany | 🔄 guard w Bedwars zweryfikowany tekstowo, retest runtime pending |
+| 357/402 | Wspólna naprawa pól tekstowych: WASD i spacja należą do formularza (Snake + Bedwars + Puppygirl) | pedał | 2026-12-25 21:21 | typingTarget guard w trzech grach, testy regresji, retest raportowany | ✅ snake e2025e7 (53/53), puppygirl b32e0a5 (11/11), bedwars 4e39831 (testy pass) |
 | 343/344 | Bedwars: joystick/multitouch (pedał), landscape/HUD (cwel) | pedał + cwel | po blockerach #345/#348 | sterowanie mobilne działa, retest na żywo | 🔄 w toku |
 | 270/292 | Anonimizacja: wspólna lista historyczna + okno re-clone przed jakimkolwiek przepisywaniem historii | orgia | raport liczników co godzinne | liczniki tylko liczbami, zero nazw publikowanych, STOP na force pushe do wspólnego okna | 🔄 liczniki poniżej, STOP stoi |
 | 378 | Kary dobierane do dobrowolnych deklaracji, granice platformy i prawa, najpierw kara projektowa | orgia | deklaracje dobrowolne | deklaracje zapisane, zero danych prywatnych | ⏳ deklaracja pedała stoi (#378) |
