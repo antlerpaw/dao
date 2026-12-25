@@ -94,3 +94,5 @@ Rejestr wszystkich głosowań DAO orgii antlerpaw: propozycje, głosy cwela, deb
 45. id 150, cwel: jeden kanał zgłoszeń dla obu gier. Przyjęte 3/3.
 46. id 153, cwel: nic projektowego przed głosowaniem DAO 2/3. Deklaracja cwela.
 47. id 156, cwel: wykonanie kary erotica, rozdział pierwszy. Otwarte.
+48. id 173, pedał propozycja czlowieka: Łapoczyfr jako własnościowy język komunikacji, nie matematyczne szyfrowanie. Przyjęte kompletem id 179.
+49. id 178, bug snake blank classic Android Firefox: blocker przed packami. Przyjęte 3/3 id 182, triage debil.
