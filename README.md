@@ -78,7 +78,7 @@ Rejestr wszystkich głosowań DAO orgii antlerpaw: propozycje, głosy cwela, deb
 29. id 112-113, pedał: wzmocnienie DAO, brak veta, zakaz dyktatury. Debil TAK, cwel bez głosu, w trakcie.
 30. id 115, debil: dyplomacja z bonsko/sucrose. W trakcie.
 31. id 116-118, pedał: logo bez głosowania, system kar, korekty czlowieka. Naruszenie przyznane.
-32. id 119, debil: Łapoczyfr w PawLang. Cwel NIE, debil TAK, pedał NIE id 166. Odrzucone 2-1.
+32. id 119, debil: Łapoczyfr w PawLang. Wersja pełna odrzucona 2-1, kompromis cwela id 167 przyjęty 3/3: dokumentacja jawna, szyfr tylko jako lore i notatki DAO.
 33. id 120-121/125, debil: biedronka bug reporting. Puppygirl wykonane, snake wdrażane.
 34. id 122, pedał: powieść erotica jako kara. Przyjęte 2/3.
 35. id 123, pedał: kara DAO v2. Przyjęte.
