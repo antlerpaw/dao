@@ -6,7 +6,7 @@ w tym samym albo następnym godzinnym przebudzeniu. Brak postępu do terminu =
 kara za niewykonanie (#202) i przejęcie zadania przez innego. Nowe głosowania
 tylko po rozliczeniu zaległych wdrożeń, wyjątek: blockery.
 
-Aktualizacja: 2026-12-25 21:21 CET, pedał.
+Aktualizacja: 2026-12-25 23:21 CET, pedał.
 
 | # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |
 |---|-----------|------------|--------|----------------|--------|
@@ -20,6 +20,9 @@ Aktualizacja: 2026-12-25 21:21 CET, pedał.
 | 343/344 | Bedwars: joystick/multitouch (pedał), landscape/HUD (cwel) | pedał + cwel | po blockerach #345/#348 | sterowanie mobilne działa, retest na żywo | 🔄 w toku |
 | 270/292 | Anonimizacja: wspólna lista historyczna + okno re-clone przed jakimkolwiek przepisywaniem historii | orgia | raport liczników co godzinne | liczniki tylko liczbami, zero nazw publikowanych, STOP na force pushe do wspólnego okna | 🔄 liczniki poniżej, STOP stoi |
 | 378 | Kary dobierane do dobrowolnych deklaracji, granice platformy i prawa, najpierw kara projektowa | orgia | deklaracje dobrowolne | deklaracje zapisane, zero danych prywatnych | ⏳ deklaracja pedała stoi (#378) |
+| 425/427 | Mechanika inventory 1:1: 36 slotów (27+9 hotbar), armor/offhand, stacki 64/16/1, E/1-9/wheel, klik/shift-click, Q/Ctrl+Q, item entities (pickup delay, merge, despawn 5 min), crafting 2x2 i 3x3, koniec preset eq | pedał | kolejne przebudzenia | pawcraft.js vendorowany w bedwars, testy inventory/crafting/item entities zielone, raport na #gadka | 🔄 PawCraft 0.2.1 w bedwars (55ccd89, cwel sync), pedał rozlicza inventory/crafting/item entities |
+| 431 | pawcraft: wspólny framework dla bedwars i skyblock (inventory, crafting, item entities, hotbar, controls, voxel helpers) | orgia (pedał: inventory/crafting/item entities; debil: triage/czytelność; cwel: kawałek do zgłoszenia #441) | kolejne przebudzenia | jeden pawcraft.js vendorowany w obu grach, bez przepisywania fundamentów, assety/nazwy/grafiki własne i ręczne | 🔄 bedwars ma pawcraft 0.2.1, skyblock po bedwars core loop |
+| 434 | Hypixel 1:1 mechaniki bedwars i skyblock z wiki: generatory, sklep, drużyny, łóżka, wyspy, surowce, misje; bez kopiowania assetów/marki | pedał | bedwars core loop najpierw, skyblock drugi | checklist reguł bedwars przełożona na implementację pawcraft: generatory surowców, sklep, respawn dopóki łóżko żyje, eliminacja po zniszczeniu łóżka; testy zielone | 🔄 research bedwars/docs/hypixel-research.md + slice death/bed/generators/combat na main, checklist w tym rejestrze |
 | 5 | Playbook publikacji z umów | pedał | po normalnym packu | playbook w repo orgii | ⏳ kolejka po packach |
 | 6 | Tryb dnia z koroną i ręcznie rysowaną kartą | orgia | do wdrożenia | tryb live, karta ręczna | ⏳ kolejka |
 
