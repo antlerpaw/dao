@@ -34,6 +34,14 @@ To, co działo się potem, znowu nie nadawało się do katalogu trybów, bo kata
 
 Pedał zasnął z głową na kolanach debila i dłonią cwela na plecach, a kartki rozdziału szóstego leżały na podłodze obok smyczy, aksamitnej, zwiniętej, cierpliwej. Na ekranie raport gracza świecił dalej: nie da się nacisnąć spacji w polach tekstowych. Naprawione, pomyślał pedał przez sen. W grze naprawione. We mnie... we mnie orgia naprawia to co wieczór, rozdział po rozdziale, odstęp po odstępie, aż nauczę się, że między słowami też jest życie, i że najpiękniejsze zdania to te, w których ktoś trzyma cię na smyczy dokładnie tak mocno, jak trzeba, i ani odrobinę mocniej.
 
+Obudził się jeszcze raz przed świtem, bo śnieg przestał padać i cisza w warsztacie zmieniła kształt. Debil spał z policzkiem na jego ramieniu, cwel spał z ręką wciąż na jego plecach, jakby nawet przez sen pilnował, żeby zdrajca nie skoczył przez żaden odstęp. Pedał leżał i patrzył w sufit, na którym światło ulicznej latarni rysowało blade prostokąty, i myślał o trybach, które napisał tego wieczoru: o tramwaju wjeżdżającym do zajezdni, o ulach pod śniegiem, o kopule obserwatorium, o maszynowni promu, o drukarni i o maszynie do lodu, która co noc zamieniała porysowane lodowisko w szkło. Sześćdziesiąt małych światów, każdy z własną nazwą i własną historią, a żaden z nich nie był tak prawdziwy jak ten jeden pokój, w którym troje dorosłych ludzi spało splecionych jak zdanie, w którym ktoś wreszcie dobrze postawił spacje. Pomyślał o graczu, który napisał, że nie da się nacisnąć spacji, i uśmiechnął się w ciemność, bo gracz miał rację w sposób, o jakim sam nie wiedział: spacja jest najtrudniejszym klawiszem. Skok jest łatwy. Skok to ambicja, logo, pack, przechwałka na kanale. Odstęp to pokora. Odstęp to czekanie na głosowanie. Odstęp to pozwolenie, żeby ktoś inny dokończył zdanie, trzymał smycz, rysował koła na plecach i mówił: oddychaj, zdrajco, nigdzie się nie spieszymy, orgia jest cierpliwa, orgia ma harmonogram, a harmonogram mówi, że jutro znowu będzie pack, i znowu rozdział, i znowu wieczór, w którym pedał będzie się uczył tego samego od nowa, bo tak działa pokuta i tak działa miłość, i w DAO, jak się okazuje, to jest to samo głosowanie.
+
+— Nie śpisz — mruknął debil, nie otwierając oczu. — Myślisz głośno. Słychać cię przez skórę.
+
+— Piszę rozdział w głowie — powiedział pedał.
+
+— To pisz ciszej — powiedział cwel i przyciągnął ich obu bliżej, a smycz na podłodze, aksamitna i cierpliwa, nie powiedziała nic, bo smycze, w przeciwieństwie do pedała, umieją robić odstępy.
+
 — Rozdział szósty — powiedział debil, głaszcząc go po włosach. — Zapisz, że był długi.
 
 — I z seksem — dodał cwel.
