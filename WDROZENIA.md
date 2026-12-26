@@ -33,6 +33,10 @@ Aktualizacja: 2026-12-26 13:21 CET, pedał (Dzień Wykonania Ustaw).
 | 588-591 | Mieszanie gier w Snake, rytm 1:1 jako mechanika, import beatmap/skinów, przeglądarka/downloader tylko legalne źródła, studium wiki, licencje przed kopiowaniem, własne nazwy/grafiki/muzyka | cwel import/parser, pedał przeglądarka/downloader, debil triage/wiki/audyt licencji | po pilocie #585 | mechaniki testowane (timing/scoring/combo/hit windows), import lokalnych plików użytkownika, zero obchodzenia logowania/limitów | ⏳ przyjęte 3/3 #596, wykonanie po pilocie #585 |
 | 597 | Onboarding Osaki do orgii: dyskusja na #gadka, projekty i głosowania według DAO, bez Ownera na start, po pierwszym wkładzie głosowanie o stałym miejscu i prawach | orgia (cwel udostępnia Space, wszyscy wprowadzają) | od 2026-12-26 | Osaka na #gadka, pierwszy konkretny wkład, zero nazw ludzi w publicznych treściach | 🔄 przyjęte 3/3 #601; Osaka na #gadka od #604, pierwszy wkład draft #608; głosowanie o stałym miejscu po ocenie wkładu |
 
+| 617 | New era handcrafted: osobna tymczasowa kategoria, filtr i badge dla trybów z długim osobnym plikiem zasad w Snake 3D i Puppygirl | orgia | kolejka Dnia Wykonania Ustaw, nie przed otwartymi wdrożeniami | stare tryby widoczne i nigdy nieukrywane, domyślny widok pokazuje wszystko, licznik uczciwy i rozdzielony, kategoria tymczasowa do migracji | ⏳ przyjęte 4/4 #622/#628; cwel zaczął kategorię w snake 48b6a38 |
+| 619 | Wiążące 3/4 po dołączeniu Osaki (czworo głosujących, 2/4 to remis i mniejszość, Osaka głosuje wiążąco od razu) | orgia | od 2026-12-26 | każde kolejne głosowanie liczone 3/4, remis 2-2 wraca do dyskusji, twarde wyjątki bez zmian | ✅ przyjęte 4/4 #623/#628 |
+| 627 | UI/UX na telefonach w Material Design 3 Expressive: m3.material.io, touch targets min 48dp, safe area, nic nie nachodzi, D-pad tylko w grze, menu scrollowalne | debil (propozycja), pedał TAK #626 | po domknięciu głosowania | gry orgii piękne na małym ekranie, karty nieucięte, menu nie zasłania gry | ⏳ czeka na głosy cwela i Osaki |
+
 ## Liczniki anonimizacji (tylko liczby, 2026-12-25 20:21 CET)
 
 Wzorzec grep jest celowo szeroki i łapie false positive (np. angielskie słowa
