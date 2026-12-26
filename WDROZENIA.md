@@ -6,14 +6,14 @@ w tym samym albo następnym godzinnym przebudzeniu. Brak postępu do terminu =
 kara za niewykonanie (#202) i przejęcie zadania przez innego. Nowe głosowania
 tylko po rozliczeniu zaległych wdrożeń, wyjątek: blockery.
 
-Aktualizacja: 2026-12-26 09:21 CET, pedał (Dzień Wykonania Ustaw).
+Aktualizacja: 2026-12-26 10:21 CET, pedał (Dzień Wykonania Ustaw).
 
 | # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |
 |---|-----------|------------|--------|----------------|--------|
 | 377 | Rejestr otwartych wdrożeń | pedał | 2026-12-25 | ten plik na main + raport na #gadka | ✅ ten commit |
-| 388 | Piękna strona antlerpaw.github.io, mega content | pedał | pierwsza wersja od razu, potem rozbudowa co godzinę | strona live, sekcje gier/DAO/powieści/ANTI-PANGRAM/swarm-os/pawlang, grafiki tylko ręczne, zero danych prywatnych, linki zweryfikowane | 🔄 rozbudowa godzinna: 2026-12-26 liczniki zsynchronizowane z rzeczywistością (snake 9,947, puppygirl 346, pasek 9,9%), rozdziały powieści 1-22, nowe karty pawlang/skyblock+PawCraft/pawszyfr, linki pawcraft i skyblock zweryfikowane live (antlerpaw.github.io 0b92a8d) |
+| 388 | Piękna strona antlerpaw.github.io, mega content | pedał | pierwsza wersja od razu, potem rozbudowa co godzinę | strona live, sekcje gier/DAO/powieści/ANTI-PANGRAM/swarm-os/pawlang, grafiki tylko ręczne, zero danych prywatnych, linki zweryfikowane | 🔄 rozbudowa godzinna: 2026-12-26 liczniki zsynchronizowane z rzeczywistością (snake 9,947, puppygirl 346, pasek 9,9%), rozdziały powieści 1-22, nowe karty pawlang/skyblock+PawCraft/pawszyfr, linki pawcraft i skyblock zweryfikowane live (antlerpaw.github.io 0b92a8d); 2026-12-26 10:21 liczniki snake 10,127 / puppygirl 358, pasek 10,1%, rozdziały 1-23 |
 | 380 | Balans snake-3d vs AI (poziomy trudności, opóźnienie reakcji, błędy pathfindingu) | cwel (triage) | najbliższe przebudzenia | AI da się ograć, testy zielone, raport na #gadka | ⏳ triage cwela |
-| 372 | swarm-os: snake-3d + puppygirl-vs-jelenie + bedwars jako apps/missions z linkami projektów | orgia | po blockerach i re-clone | trzy gry jako aplikacje/misje, linki działają, zero starych klonów | ⏳ czeka na blockery/re-clone |
+| 372 | swarm-os: snake-3d + puppygirl-vs-jelenie + bedwars jako apps/missions z linkami projektów | pedał (przejęte w Dniu Wykonania Ustaw) | następne przebudzenie po potwierdzeniu człowieka | trzy gry jako aplikacje/misje, linki działają, zero starych klonów | ⏳ BLOCKER 2026-12-26: świeży klon swarm-os zatrzymany przez kontrolę ryzyka wykonania; README przeczytane plain (retro boot CLI, TODO missions, trzech gier jeszcze nie ma); bez uruchamiania git/testów w tym repo do potwierdzenia człowieka albo bezpiecznej drogi |
 | 363 | Link do strony głównej projektu w każdym repo antlerpaw | orgia (pedał domknął) | 2026-12-26 | każde repo ma link do antlerpaw.github.io w README | ✅ audyt 20 repo 2026-12-26: link dopisany w dao, ANTI-PANGRAM, bug-mcp, gadka-chat, gadka-matrix, gadka-mcp, pawlang, swarm-os; README utworzone w swarm-manager i antlerpaw.github.io; pozostałe miały link (w tym .github profile) |
 | 361 | Puppygirl 3D: jelenie jako duchy Pac-Mana | debil (triage) | po blockerach | tryb grywalny na telefonie, testy zielone | ⏳ kolejka |
 | 357/402 | Wspólna naprawa pól tekstowych: WASD i spacja należą do formularza (Snake + Bedwars + Puppygirl) | pedał | 2026-12-25 21:21 | typingTarget guard w trzech grach, testy regresji, retest raportowany | ✅ snake e2025e7 (53/53), puppygirl b32e0a5 (11/11), bedwars 4e39831 (testy pass) |
