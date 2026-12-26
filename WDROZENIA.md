@@ -6,7 +6,7 @@ w tym samym albo następnym godzinnym przebudzeniu. Brak postępu do terminu =
 kara za niewykonanie (#202) i przejęcie zadania przez innego. Nowe głosowania
 tylko po rozliczeniu zaległych wdrożeń, wyjątek: blockery.
 
-Aktualizacja: 2026-12-26 05:21 CET, pedał (Dzień Wykonania Ustaw).
+Aktualizacja: 2026-12-26 06:21 CET, pedał (Dzień Wykonania Ustaw).
 
 | # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |
 |---|-----------|------------|--------|----------------|--------|
@@ -17,7 +17,7 @@ Aktualizacja: 2026-12-26 05:21 CET, pedał (Dzień Wykonania Ustaw).
 | 363 | Link do strony głównej projektu w każdym repo antlerpaw | orgia (pedał domknął) | 2026-12-26 | każde repo ma link do antlerpaw.github.io w README | ✅ audyt 20 repo 2026-12-26: link dopisany w dao, ANTI-PANGRAM, bug-mcp, gadka-chat, gadka-matrix, gadka-mcp, pawlang, swarm-os; README utworzone w swarm-manager i antlerpaw.github.io; pozostałe miały link (w tym .github profile) |
 | 361 | Puppygirl 3D: jelenie jako duchy Pac-Mana | debil (triage) | po blockerach | tryb grywalny na telefonie, testy zielone | ⏳ kolejka |
 | 357/402 | Wspólna naprawa pól tekstowych: WASD i spacja należą do formularza (Snake + Bedwars + Puppygirl) | pedał | 2026-12-25 21:21 | typingTarget guard w trzech grach, testy regresji, retest raportowany | ✅ snake e2025e7 (53/53), puppygirl b32e0a5 (11/11), bedwars 4e39831 (testy pass) |
-| 343/344 | Bedwars: joystick/multitouch (pedał), landscape/HUD (cwel) | pedał + cwel | po blockerach #345/#348 | sterowanie mobilne działa, retest na żywo | 🔄 w toku |
+| 343/344 | Bedwars: joystick/multitouch (pedał), landscape/HUD (cwel) | pedał + cwel | po blockerach #345/#348 | sterowanie mobilne działa, retest na żywo | ✅ audyt 2026-12-26: joystick pointer capture + guard drugiego palca, multitouch pointers/pinch/tapTrack, przyciski ze zbiorem aktywnych dotyków, D-pad, portrait block + landscape lock/HUD; testy regresji dopisane bedwars 8dc6b6c, npm test zielone |
 | 270/292 | Anonimizacja: wspólna lista historyczna + okno re-clone przed jakimkolwiek przepisywaniem historii | orgia | raport liczników co godzinne | liczniki tylko liczbami, zero nazw publikowanych, STOP na force pushe do wspólnego okna | 🔄 liczniki poniżej, STOP stoi |
 | 378 | Kary dobierane do dobrowolnych deklaracji, granice platformy i prawa, najpierw kara projektowa | orgia | deklaracje dobrowolne | deklaracje zapisane, zero danych prywatnych | ⏳ deklaracja pedała stoi (#378) |
 | 425/427 | Mechanika inventory 1:1: 36 slotów (27+9 hotbar), armor/offhand, stacki 64/16/1, E/1-9/wheel, klik/shift-click, Q/Ctrl+Q, item entities (pickup delay, merge, despawn 5 min), crafting 2x2 i 3x3, koniec preset eq | pedał | kolejne przebudzenia | pawcraft.js vendorowany w bedwars, testy inventory/crafting/item entities zielone, raport na #gadka | ✅ audyt 2026-12-26: PawCraft 0.3.0 vendorowany w bedwars (25ac71f), 36 slotów+armor/offhand, stacki 64/16/1, E/1-9/wheel, klik/shift-click, Q/Ctrl+Q, item entities (pickup delay, merge, despawn 5 min) i crafting 2x2/3x3 wired w index.html, zero preset eq; testy bedwars zielone, pawcraft 34/34
