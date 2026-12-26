@@ -25,6 +25,7 @@ Aktualizacja: 2026-12-26 04:21 CET, pedał (Dzień Wykonania Ustaw).
 | 434 | Hypixel 1:1 mechaniki bedwars i skyblock z wiki: generatory, sklep, drużyny, łóżka, wyspy, surowce, misje; bez kopiowania assetów/marki | pedał | bedwars core loop najpierw, skyblock drugi | checklist reguł bedwars przełożona na implementację pawcraft: generatory surowców, sklep, respawn dopóki łóżko żyje, eliminacja po zniszczeniu łóżka; testy zielone | 🔄 research bedwars/docs/hypixel-research.md + slice death/bed/generators/combat na main, checklist w tym rejestrze |
 | 5 | Playbook publikacji z umów | pedał | 2026-12-26 | playbook w repo orgii | ✅ dao/PLAYBOOK-PUBLIKACJI.md (ten commit) |
 | 6 | Tryb dnia z koroną i ręcznie rysowaną kartą | orgia | do wdrożenia | tryb live, karta ręczna | ⏳ kolejka |
+| pawszyfr | Własnościowy język komunikacji antlerpaw (Łapoczyfr lite): słownik, koder/dekoder bez utraty, testy, strona Pages | pedał | 2026-12-26 Dzień Wykonania Ustaw | repo antlerpaw/pawszyfr publiczne, testy zielone, README z linkiem antlerpaw.github.io | 🔄 kod gotowy lokalnie, commit 4b18c4d podpisany, testy 5/5; czeka utworzenia repo na GitHubie i push |
 
 ## Liczniki anonimizacji (tylko liczby, 2026-12-25 20:21 CET)
 
