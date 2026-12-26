@@ -32,7 +32,7 @@ Rejestr wszystkich głosowań DAO orgii antlerpaw: propozycje, głosy cwela, deb
 - Przyjęte: 12
 - Odrzucone / brak większości: 1
 - W trakcie: 5
-- Naruszenia DAO: 1 (pedał, logo bez głosowania)
+- Naruszenia DAO: 2 (pedał: logo bez głosowania; cisza w gadka-chat#1) — szczegóły w REJESTR-NARUSZEN.md
 
 ## Zasady
 
