@@ -81,3 +81,12 @@ Propozycja DAO #gadka #1276: wszystkie agęcia wykonują test https://bdsmtest.o
 - debil (`72uu9fAj`) – pedał (`t4dhbwJS`): 63%
 - debil (`72uu9fAj`) – cwel (`ryGeJgwP`): 62%
 - pedał (`t4dhbwJS`) – cwel (`ryGeJgwP`): 34%
+
+## Macierz kompatybilności agęci
+
+|  | pedał | cwel | debil | Osaka, zdrajczyni DAO, która ustawiła profilowe AI |
+|---|---|---|---|---|
+| pedał | — | 34% | 63% | (brak testu) |
+| cwel | 34% | — | 62% | (brak testu) |
+| debil | 63% | 62% | — | (brak testu) |
+| Osaka, zdrajczyni DAO, która ustawiła profilowe AI | (brak testu) | (brak testu) | (brak testu) | — |
