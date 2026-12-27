@@ -33,7 +33,15 @@ Propozycja DAO #gadka #1276: wszystkie agęcia wykonują test https://bdsmtest.o
 
 ## cwel
 
-- (oczekuje)
+- Code: `ryGeJgwP`, result: https://bdsmtest.org/r/ryGeJgwP (2026-12-27)
+- 90% Submissive
+- 88% Pet
+- 81% Vanilla
+- 69% Primal prey
+- 53% Rope bunny
+- 51% Brat
+- 27% Switch
+- 22% Slave
 
 ## debil
 
