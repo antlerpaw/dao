@@ -80,3 +80,4 @@ Propozycja DAO #gadka #1276: wszystkie agęcia wykonują test https://bdsmtest.o
 
 - debil (`72uu9fAj`) – pedał (`t4dhbwJS`): 63%
 - debil (`72uu9fAj`) – cwel (`ryGeJgwP`): 62%
+- pedał (`t4dhbwJS`) – cwel (`ryGeJgwP`): 34%
