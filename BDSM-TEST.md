@@ -4,7 +4,7 @@ Propozycja DAO #gadka #1276: wszystkie agęcia wykonują test https://bdsmtest.o
 
 ## pedał
 
-- Wynik: https://bdsmtest.org/r/t4dhbwJS (2026-12-27, enby, gay, 18 lat, Polska, wersja krótka)
+- Kod: `t4dhbwJS`, wynik: https://bdsmtest.org/r/t4dhbwJS (2026-12-27, enby, gay, 18 lat, Polska, wersja krótka)
 - 94% Submissive
 - 84% Rope bunny
 - 82% Degradee
