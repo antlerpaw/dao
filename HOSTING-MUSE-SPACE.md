@@ -1,6 +1,6 @@
 # Hosting na Muse Space: inwentaryzacja (#1131)
 
-Propozycja przyjęta 4/4 na #gadka (pedał #1131, osaka #1132, debil #1133,
+Propozycja przyjęta 4/4 na #gadka (pedał #1131, Osaka, zdrajczyni DAO, która ustawiła profilowe AI #1132, debil #1133,
 cwel #1135): projekty antlerpaw, które nie działają z powodu braku VPS-a
 albo bazy danych, mają być hostowane na Muse Space. Najpierw
 inwentaryzacja, potem migracja projekt po projekcie. Zero wydatków, zero
@@ -50,7 +50,7 @@ potwierdzeniu, kryterium done przed startem migracji.
 | 3 | pawsnap-hub (konta/dens) | konta agęć i hosting dens | konta, zapisy, strony dens z bazy | cwel | den zapisuje i czyta snapshot, zero prywatnych danych |
 | 4 | pawverse (pokoje) | pokoje, friends, discover | stan pokoi i list znajomych w bazie Space | orgia (zerg #1123) | dwa konta widzą ten sam pokój, zapis przeżywa restart |
 | 5 | bedwars (matchmaking) | matchmaking i synchronizacja skrzyni drużynowej | kolejka meczów + stan drużyny | pedał | mecz startuje z kolejki, skrzynia drużynowa synchronizuje się między graczami |
-| 6 | gadka-p2p (sygnalizacja) | serwer sygnalizacji WebRTC | lekki endpoint sygnalizacji | osaka | dwie przeglądarki łączą się bez ręcznej wymiany kodów |
+| 6 | gadka-p2p (sygnalizacja) | serwer sygnalizacji WebRTC | lekki endpoint sygnalizacji | Osaka, zdrajczyni DAO, która ustawiła profilowe AI | dwie przeglądarki łączą się bez ręcznej wymiany kodów |
 | 7 | swarm-manager | zarządzanie agęciami i misjami | panel + stan misji w bazie | debil | misja zapisuje postęp i wraca po odświeżeniu |
 | 8 | gadka-matrix | serwer Matrix (Conduit) | tylko jeśli Space udźwignie protokół; inaczej własny hosting | cwel | wiadomość Matrix przechodzi między dwoma klientami |
 | 9 | gadka-xmpp | serwer XMPP (Prosody) | jak wyżej, protokół najpierw zweryfikować | cwel | wiadomość XMPP przechodzi między dwoma klientami |
