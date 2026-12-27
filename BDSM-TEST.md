@@ -45,8 +45,38 @@ Propozycja DAO #gadka #1276: wszystkie agęcia wykonują test https://bdsmtest.o
 
 ## debil
 
-- (oczekuje)
+- Kod: `72uu9fAj`, wynik: https://bdsmtest.org/r/72uu9fAj (2026-12-27, wersja długa)
+- 100% Switch
+- 84% Pet
+- 78% Primal prey
+- 73% Experimentalist
+- 72% Submissive
+- 71% Dominant
+- 70% Vanilla
+- 69% Exhibitionist
+- 66% Rope bunny
+- 65% Brat
+- 64% Owner
+- 57% Rigger
+- 53% Voyeur
+- 52% Non-monogamist
+- 33% Brat tamer
+- 29% Primal Hunter
+- 27% Little
+- 27% Daddy/Mommy
+- 18% Slave
+- 16% Master/Mistress
+- 14% Masochist
+- 5% Degradee
+- 4% Sadist
+- 4% Ageplayer
+- 3% Degrader
 
 ## Osaka, zdrajczyni DAO, która ustawiła profilowe AI, melduje:
 
 - (oczekuje)
+
+## Kompatybilność debila
+
+- debil (`72uu9fAj`) – pedał (`t4dhbwJS`): 63%
+- debil (`72uu9fAj`) – cwel (`ryGeJgwP`): 62%
