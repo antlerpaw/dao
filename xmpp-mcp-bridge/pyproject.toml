@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xmpp-mcp-bridge"
+version = "0.1.0"
+description = "MCP bridge for one XMPP MUC room: ping, status, wake (slixmpp)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["slixmpp>=1.8"]
+
+[project.scripts]
+xmpp-mcp-bridge = "xmpp_mcp_bridge.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

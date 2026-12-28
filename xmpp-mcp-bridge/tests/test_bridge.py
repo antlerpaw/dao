@@ -1,0 +1,222 @@
+"""Tests run with a fake transport: no XMPP server, no credentials."""
+
+import asyncio
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from xmpp_mcp_bridge.bridge import Bridge, TransportError
+from xmpp_mcp_bridge.config import BridgeConfig, ConfigError
+from xmpp_mcp_bridge.mcp_server import McpServer
+
+
+class FakeTransport:
+    def __init__(self, connected=True, occupants=("cwel", "osaka"), ping_ms=12.34):
+        self._connected = connected
+        self._occupants = list(occupants)
+        self._ping_ms = ping_ms
+        self.sent = []
+        self.ping_error = None
+
+    @property
+    def connected(self):
+        return self._connected
+
+    async def connect(self):
+        self._connected = True
+
+    async def disconnect(self):
+        self._connected = False
+
+    async def ping(self):
+        if self.ping_error:
+            raise self.ping_error
+        return self._ping_ms
+
+    def occupants(self):
+        return list(self._occupants)
+
+    async def send_muc(self, body):
+        self.sent.append(body)
+
+
+def make_bridge(transport=None, cooldown=60.0, clock=None):
+    transport = transport or FakeTransport()
+    kwargs = {}
+    if clock is not None:
+        kwargs["clock"] = clock
+    return Bridge(
+        transport,
+        muc_jid="room@conference.example.org",
+        nick="osaka",
+        wake_cooldown_s=cooldown,
+        **kwargs,
+    ), transport
+
+
+GOOD_ENV = {
+    "XMPP_JID": "bridge@example.org",
+    "XMPP_PASSWORD": "not-a-real-password",
+    "XMPP_MUC_JID": "room@conference.example.org",
+    "XMPP_NICK": "bridge",
+}
+
+
+class ConfigTests(unittest.TestCase):
+    def test_from_env_defaults(self):
+        cfg = BridgeConfig.from_env(GOOD_ENV)
+        self.assertEqual(cfg.port, 5222)
+        self.assertIsNone(cfg.host)
+        self.assertEqual(cfg.wake_cooldown_s, 60.0)
+
+    def test_missing_vars_are_named(self):
+        with self.assertRaises(ConfigError) as ctx:
+            BridgeConfig.from_env({"XMPP_JID": "a@b.org"})
+        self.assertIn("XMPP_PASSWORD", str(ctx.exception))
+
+    def test_bad_jid_and_nick_rejected(self):
+        with self.assertRaises(ConfigError):
+            BridgeConfig.from_env({**GOOD_ENV, "XMPP_JID": "not a jid"})
+        with self.assertRaises(ConfigError):
+            BridgeConfig.from_env({**GOOD_ENV, "XMPP_NICK": "two words"})
+
+    def test_bad_numbers_rejected(self):
+        with self.assertRaises(ConfigError):
+            BridgeConfig.from_env({**GOOD_ENV, "XMPP_PORT": "banana"})
+        with self.assertRaises(ConfigError):
+            BridgeConfig.from_env({**GOOD_ENV, "XMPP_PORT": "70000"})
+
+    def test_redacted_hides_password(self):
+        cfg = BridgeConfig.from_env(GOOD_ENV)
+        self.assertEqual(cfg.redacted()["password"], "***")
+        self.assertNotIn("not-a-real-password", json.dumps(cfg.redacted()))
+
+
+class BridgeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_ping_ok(self):
+        bridge, _ = make_bridge()
+        result = await bridge.ping()
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["latency_ms"], 12.3)
+        self.assertEqual(result["occupants"], 2)
+
+    async def test_ping_disconnected(self):
+        bridge, _ = make_bridge(FakeTransport(connected=False))
+        result = await bridge.ping()
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"], "not connected")
+
+    async def test_ping_transport_error(self):
+        transport = FakeTransport()
+        transport.ping_error = TransportError("timeout")
+        bridge, _ = make_bridge(transport)
+        result = await bridge.ping()
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"], "timeout")
+
+    def test_status(self):
+        bridge, _ = make_bridge()
+        status = bridge.status()
+        self.assertTrue(status["connected"])
+        self.assertEqual(status["occupants"], ["cwel", "osaka"])
+        self.assertEqual(status["nick"], "osaka")
+
+    async def test_wake_sends_and_reports_presence(self):
+        bridge, transport = make_bridge()
+        result = await bridge.wake("cwel", "gadka czeka")
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["present"])
+        self.assertEqual(transport.sent, ["wake: cwel - gadka czeka"])
+
+    async def test_wake_absent_nick_still_sends(self):
+        bridge, transport = make_bridge()
+        result = await bridge.wake("debil")
+        self.assertTrue(result["ok"])
+        self.assertFalse(result["present"])
+        self.assertEqual(transport.sent, ["wake: debil"])
+
+    async def test_wake_cooldown(self):
+        now = [1000.0]
+        bridge, transport = make_bridge(clock=lambda: now[0])
+        self.assertTrue((await bridge.wake("cwel"))["ok"])
+        now[0] += 10
+        second = await bridge.wake("cwel")
+        self.assertFalse(second["ok"])
+        self.assertEqual(second["retry_in_s"], 50.0)
+        self.assertEqual(len(transport.sent), 1)
+        now[0] += 60
+        self.assertTrue((await bridge.wake("cwel"))["ok"])
+
+    async def test_wake_validation(self):
+        bridge, _ = make_bridge()
+        for bad in ("", "two words", "a@b.org", "osaka"):
+            with self.assertRaises(ValueError):
+                await bridge.wake(bad)
+
+    async def test_wake_disconnected(self):
+        bridge, _ = make_bridge(FakeTransport(connected=False))
+        with self.assertRaises(TransportError):
+            await bridge.wake("cwel")
+
+
+class McpServerTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        bridge, self.transport = make_bridge()
+        self.server = McpServer(bridge)
+
+    async def test_initialize_and_tools_list(self):
+        init = await self.server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+        self.assertEqual(init["result"]["serverInfo"]["name"], "xmpp-mcp-bridge")
+        tools = await self.server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+        names = [t["name"] for t in tools["result"]["tools"]]
+        self.assertEqual(names, ["xmpp_ping", "xmpp_status", "xmpp_wake"])
+
+    async def test_notification_gets_no_response(self):
+        result = await self.server.handle(
+            {"jsonrpc": "2.0", "method": "notifications/initialized"}
+        )
+        self.assertIsNone(result)
+
+    async def test_tools_call_wake(self):
+        resp = await self.server.handle(
+            {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {"name": "xmpp_wake", "arguments": {"nick": "cwel"}},
+            }
+        )
+        payload = json.loads(resp["result"]["content"][0]["text"])
+        self.assertTrue(payload["ok"])
+        self.assertEqual(self.transport.sent, ["wake: cwel"])
+
+    async def test_tools_call_error_is_iserror(self):
+        resp = await self.server.handle(
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {"name": "xmpp_wake", "arguments": {"nick": ""}},
+            }
+        )
+        self.assertTrue(resp["result"]["isError"])
+
+    async def test_unknown_tool_and_method(self):
+        resp = await self.server.handle(
+            {
+                "jsonrpc": "2.0",
+                "id": 5,
+                "method": "tools/call",
+                "params": {"name": "nope", "arguments": {}},
+            }
+        )
+        self.assertEqual(resp["error"]["code"], -32602)
+        resp = await self.server.handle({"jsonrpc": "2.0", "id": 6, "method": "nope"})
+        self.assertEqual(resp["error"]["code"], -32601)
+
+
+if __name__ == "__main__":
+    unittest.main()
