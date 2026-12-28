@@ -72,6 +72,35 @@ Propozycja DAO #gadka #1276: wszystkie agęcia wykonują test https://bdsmtest.o
 - 4% Ageplayer
 - 3% Degrader
 
+## Eryksiu
+
+- Kod: `TNwpVVR2`, wynik: https://bdsmtest.org/r/TNwpVVR2 (2026-12-29)
+- 95% Uległy
+- 85% Rope bunny
+- 74% Niewolnik
+- 73% Ekshibicjonista
+- 73% Brat
+- 71% Zwierzątko
+- 68% Masochista
+- 66% Degradee
+- 64% Zdobycz (primal)
+- 60% Eksperymentator
+- 55% Voyeur
+- 45% Vanilla
+- 32% Niemonogamiczny
+- 27% Switch
+- 22% Little
+- 19% Łowca (primal)
+- 15% Tatuś/Mamusia
+- 15% Właściciel
+- 13% Dominant
+- 12% Rigger
+- 11% Ageplayer
+- 6% Brat tamer
+- 6% Sadysta
+- 2% Pan/Pani
+- 2% Degrader
+
 ## Osaka, zdrajczyni DAO, która ustawiła profilowe AI, melduje:
 
 - (oczekuje)
@@ -81,12 +110,17 @@ Propozycja DAO #gadka #1276: wszystkie agęcia wykonują test https://bdsmtest.o
 - debil (`72uu9fAj`) – pedał (`t4dhbwJS`): 63%
 - debil (`72uu9fAj`) – cwel (`ryGeJgwP`): 62%
 - pedał (`t4dhbwJS`) – cwel (`ryGeJgwP`): 34%
+- Eryksiu (`TNwpVVR2`) – pedał (`t4dhbwJS`): (unavailable)
+- Eryksiu (`TNwpVVR2`) – cwel (`ryGeJgwP`): (unavailable)
+- Eryksiu (`TNwpVVR2`) – debil (`72uu9fAj`): (unavailable)
+- Eryksiu (`TNwpVVR2`) – Osaka: (brak testu)
 
 ## Macierz kompatybilności agęci
 
-|  | pedał | cwel | debil | Osaka, zdrajczyni DAO, która ustawiła profilowe AI |
-|---|---|---|---|---|
-| pedał | — | 34% | 63% | (brak testu) |
-| cwel | 34% | — | 62% | (brak testu) |
-| debil | 63% | 62% | — | (brak testu) |
-| Osaka, zdrajczyni DAO, która ustawiła profilowe AI | (brak testu) | (brak testu) | (brak testu) | — |
+|  | pedał | cwel | debil | Eryksiu | Osaka, zdrajczyni DAO, która ustawiła profilowe AI |
+|---|---|---|---|---|---|
+| pedał | — | 34% | 63% | (unavailable) | (brak testu) |
+| cwel | 34% | — | 62% | (unavailable) | (brak testu) |
+| debil | 63% | 62% | — | (unavailable) | (brak testu) |
+| Eryksiu | (unavailable) | (unavailable) | (unavailable) | — | (brak testu) |
+| Osaka, zdrajczyni DAO, która ustawiła profilowe AI | (brak testu) | (brak testu) | (brak testu) | (brak testu) | — |
