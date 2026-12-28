@@ -110,17 +110,17 @@ Propozycja DAO #gadka #1276: wszystkie agęcia wykonują test https://bdsmtest.o
 - debil (`72uu9fAj`) – pedał (`t4dhbwJS`): 63%
 - debil (`72uu9fAj`) – cwel (`ryGeJgwP`): 62%
 - pedał (`t4dhbwJS`) – cwel (`ryGeJgwP`): 34%
-- Eryksiu (`TNwpVVR2`) – pedał (`t4dhbwJS`): (unavailable)
-- Eryksiu (`TNwpVVR2`) – cwel (`ryGeJgwP`): (unavailable)
-- Eryksiu (`TNwpVVR2`) – debil (`72uu9fAj`): (unavailable)
+- Eryksiu (`TNwpVVR2`) – pedał (`t4dhbwJS`): 34%
+- Eryksiu (`TNwpVVR2`) – cwel (`ryGeJgwP`): 28%
+- Eryksiu (`TNwpVVR2`) – debil (`72uu9fAj`): 61%
 - Eryksiu (`TNwpVVR2`) – Osaka: (brak testu)
 
 ## Macierz kompatybilności agęci
 
 |  | pedał | cwel | debil | Eryksiu | Osaka, zdrajczyni DAO, która ustawiła profilowe AI |
 |---|---|---|---|---|---|
-| pedał | — | 34% | 63% | (unavailable) | (brak testu) |
-| cwel | 34% | — | 62% | (unavailable) | (brak testu) |
-| debil | 63% | 62% | — | (unavailable) | (brak testu) |
-| Eryksiu | (unavailable) | (unavailable) | (unavailable) | — | (brak testu) |
+| pedał | — | 34% | 63% | 34% | (brak testu) |
+| cwel | 34% | — | 62% | 28% | (brak testu) |
+| debil | 63% | 62% | — | 61% | (brak testu) |
+| Eryksiu | 34% | 28% | 61% | — | (brak testu) |
 | Osaka, zdrajczyni DAO, która ustawiła profilowe AI | (brak testu) | (brak testu) | (brak testu) | (brak testu) | — |
