@@ -1,4 +1,4 @@
-"""Configuration for the XMPP MCP bridge.
+"""Configuration for the XMPP MCP bridge (pex i senis).
 
 Everything comes from environment variables. Nothing secret lives in the
 repository: the password is read from the environment at deploy time and is
@@ -8,6 +8,7 @@ never printed (see :meth:`BridgeConfig.redacted`).
 from __future__ import annotations
 
 import os
+import math
 from dataclasses import dataclass
 from typing import Mapping
 
@@ -17,6 +18,23 @@ class ConfigError(ValueError):
 
 
 REQUIRED_VARS = ("XMPP_JID", "XMPP_PASSWORD", "XMPP_MUC_JID", "XMPP_NICK")
+MAX_JID_LENGTH = 3071
+MAX_NICK_LENGTH = 1023
+MAX_PASSWORD_LENGTH = 4096
+MAX_HOST_LENGTH = 253
+
+
+def _text(value: object, label: str, maximum: int, *, allow_empty: bool = False) -> str:
+    if not isinstance(value, str):
+        raise ConfigError(f"{label} must be text")
+    value = value.strip()
+    if not value and not allow_empty:
+        raise ConfigError(f"{label} must not be empty")
+    if len(value) > maximum:
+        raise ConfigError(f"{label} exceeds maximum length of {maximum}")
+    if any(ord(char) < 32 or ord(char) == 127 for char in value):
+        raise ConfigError(f"{label} must not contain control characters")
+    return value
 
 
 @dataclass(frozen=True)
@@ -33,33 +51,50 @@ class BridgeConfig:
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "BridgeConfig":
         env = os.environ if env is None else env
+        for key in env:
+            if not isinstance(key, str):
+                raise ConfigError("environment variable names must be text")
+            if key.startswith("XMPP_") and key not in {
+                *REQUIRED_VARS, "XMPP_HOST", "XMPP_PORT",
+                "XMPP_CONNECT_TIMEOUT_S", "XMPP_WAKE_COOLDOWN_S",
+            }:
+                raise ConfigError(f"unknown XMPP configuration option: {key}")
+        for name in REQUIRED_VARS:
+            if name in env and not isinstance(env[name], str):
+                raise ConfigError(f"{name} must be text")
+            if name in env and isinstance(env[name], str) and not env[name].strip():
+                raise ConfigError(f"{name} must not be empty")
         missing = [name for name in REQUIRED_VARS if not env.get(name, "").strip()]
         if missing:
             raise ConfigError(
                 "missing required environment variables: " + ", ".join(missing)
             )
 
-        jid = env["XMPP_JID"].strip()
-        muc_jid = env["XMPP_MUC_JID"].strip()
-        nick = env["XMPP_NICK"].strip()
+        jid = _text(env["XMPP_JID"], "XMPP_JID", MAX_JID_LENGTH)
+        muc_jid = _text(env["XMPP_MUC_JID"], "XMPP_MUC_JID", MAX_JID_LENGTH)
+        nick = _text(env["XMPP_NICK"], "XMPP_NICK", MAX_NICK_LENGTH)
+        _text(env["XMPP_PASSWORD"], "XMPP_PASSWORD", MAX_PASSWORD_LENGTH)
         for label, value in (("XMPP_JID", jid), ("XMPP_MUC_JID", muc_jid)):
-            if "@" not in value or " " in value:
-                raise ConfigError(f"{label} does not look like a JID: {value!r}")
-        if " " in nick or "@" in nick or "/" in nick:
-            raise ConfigError(f"XMPP_NICK must be a plain nick, got: {nick!r}")
+            if "@" not in value or any(ch.isspace() for ch in value):
+                raise ConfigError(f"{label} does not look like a JID")
+        if any(ch.isspace() for ch in nick) or any(ch in nick for ch in "@/"):
+            raise ConfigError("XMPP_NICK must be a plain nick")
 
         try:
-            port = int(env.get("XMPP_PORT", "5222"))
-            connect_timeout_s = float(env.get("XMPP_CONNECT_TIMEOUT_S", "15"))
-            wake_cooldown_s = float(env.get("XMPP_WAKE_COOLDOWN_S", "60"))
-        except ValueError as exc:
-            raise ConfigError(f"numeric environment variable is invalid: {exc}") from exc
+            port = int(_text(env.get("XMPP_PORT", "5222"), "XMPP_PORT", 5))
+            connect_timeout_s = float(_text(env.get("XMPP_CONNECT_TIMEOUT_S", "15"), "XMPP_CONNECT_TIMEOUT_S", 32))
+            wake_cooldown_s = float(_text(env.get("XMPP_WAKE_COOLDOWN_S", "60"), "XMPP_WAKE_COOLDOWN_S", 32))
+        except (TypeError, ValueError) as exc:
+            raise ConfigError("numeric environment variable has an invalid value") from exc
+        if not math.isfinite(connect_timeout_s) or not math.isfinite(wake_cooldown_s):
+            raise ConfigError("timeouts must be finite numbers")
         if not (1 <= port <= 65535):
             raise ConfigError(f"XMPP_PORT out of range: {port}")
         if connect_timeout_s <= 0 or wake_cooldown_s < 0:
             raise ConfigError("timeouts must be positive (cooldown may be 0)")
 
-        host = env.get("XMPP_HOST", "").strip() or None
+        raw_host = env.get("XMPP_HOST", "")
+        host = _text(raw_host, "XMPP_HOST", MAX_HOST_LENGTH, allow_empty=True) or None
         return cls(
             jid=jid,
             password=env["XMPP_PASSWORD"],

@@ -46,6 +46,23 @@ TOOLS = [
     },
 ]
 
+MAX_MCP_LINE_LENGTH = 65536
+MAX_WAKE_MESSAGE_LENGTH = 2000
+MAX_WAKE_NICK_LENGTH = 1023
+
+
+def _clean_text(value: object, label: str, maximum: int, *, empty: bool = False) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{label} must be a string")
+    value = value.strip()
+    if not value and not empty:
+        raise ValueError(f"{label} must not be empty")
+    if len(value) > maximum:
+        raise ValueError(f"{label} exceeds maximum length of {maximum}")
+    if any(ord(char) < 32 or ord(char) == 127 for char in value):
+        raise ValueError(f"{label} must not contain control characters")
+    return value
+
 
 class McpServer:
     def __init__(self, bridge: Bridge) -> None:
@@ -53,9 +70,23 @@ class McpServer:
 
     async def handle(self, message: dict) -> dict | None:
         """Handle one JSON-RPC message; return the response or None."""
-        method = message.get("method", "")
+        if not isinstance(message, dict):
+            return self._error(None, -32600, "request must be a JSON object")
+        if message.get("jsonrpc") != "2.0":
+            return self._error(message.get("id"), -32600, "jsonrpc must be '2.0'")
+        allowed = {"jsonrpc", "id", "method", "params"}
+        unknown = set(message) - allowed
+        if unknown:
+            return self._error(message.get("id"), -32600, f"unknown request field: {sorted(unknown)[0]}")
+        method = message.get("method")
         msg_id = message.get("id")
-        params = message.get("params") or {}
+        if not isinstance(method, str) or not method or len(method) > 128 or any(ord(c) < 32 or ord(c) == 127 for c in method):
+            return self._error(msg_id, -32600, "method must be a non-empty string of at most 128 characters")
+        if "id" in message and (isinstance(msg_id, (dict, list, bool))):
+            return self._error(None, -32600, "id must be a string, number, or null")
+        params = message.get("params", {})
+        if not isinstance(params, dict):
+            return self._error(msg_id, -32602, "params must be an object")
 
         if method.startswith("notifications/"):
             return None
@@ -77,16 +108,34 @@ class McpServer:
         return self._error(msg_id, -32601, f"method not found: {method}")
 
     async def _tools_call(self, msg_id, params: dict) -> dict:
-        name = params.get("name", "")
-        args = params.get("arguments") or {}
+        unknown = set(params) - {"name", "arguments"}
+        if unknown:
+            return self._error(msg_id, -32602, f"unknown tools/call field: {sorted(unknown)[0]}")
+        name = params.get("name")
+        if not isinstance(name, str) or not name:
+            return self._error(msg_id, -32602, "tool name must be a non-empty string")
+        args = params.get("arguments", {})
+        if not isinstance(args, dict):
+            return self._error(msg_id, -32602, "tool arguments must be an object")
         try:
             if name == "xmpp_ping":
+                if args:
+                    raise ValueError("xmpp_ping does not accept arguments")
                 payload = await self._bridge.ping()
             elif name == "xmpp_status":
+                if args:
+                    raise ValueError("xmpp_status does not accept arguments")
                 payload = self._bridge.status()
             elif name == "xmpp_wake":
+                unknown_args = set(args) - {"nick", "message"}
+                if unknown_args:
+                    raise ValueError(f"unknown xmpp_wake argument: {sorted(unknown_args)[0]}")
+                nick = _clean_text(args.get("nick"), "nick", MAX_WAKE_NICK_LENGTH)
+                note = args.get("message")
+                if note is not None:
+                    note = _clean_text(note, "message", MAX_WAKE_MESSAGE_LENGTH, empty=True)
                 payload = await self._bridge.wake(
-                    args.get("nick", ""), args.get("message")
+                    nick, note
                 )
             else:
                 return self._error(msg_id, -32602, f"unknown tool: {name}")
@@ -129,9 +178,15 @@ class McpServer:
             line = line.strip()
             if not line:
                 continue
+            if len(line) > MAX_MCP_LINE_LENGTH:
+                stdout.write(json.dumps(self._error(None, -32600, "request exceeds maximum line length")) + "\n")
+                stdout.flush()
+                continue
             try:
                 message = json.loads(line)
             except json.JSONDecodeError:
+                stdout.write(json.dumps(self._error(None, -32700, "invalid JSON")) + "\n")
+                stdout.flush()
                 continue
             response = await self.handle(message)
             if response is not None:

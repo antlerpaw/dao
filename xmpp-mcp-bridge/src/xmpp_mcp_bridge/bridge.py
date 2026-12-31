@@ -99,9 +99,19 @@ class Bridge:
 
         Rate limited per nick so a wake loop cannot flood the room.
         """
-        nick = (nick or "").strip()
-        if not nick or " " in nick or "@" in nick or "/" in nick:
-            raise ValueError(f"invalid nick: {nick!r}")
+        if not isinstance(nick, str):
+            raise ValueError("nick must be a string")
+        nick = nick.strip()
+        if not nick or len(nick) > 1023 or any(ch.isspace() for ch in nick) or any(ord(ch) < 32 or ord(ch) == 127 for ch in nick) or "@" in nick or "/" in nick:
+            raise ValueError("nick must be a valid plain nick of at most 1023 characters")
+        if message is not None:
+            if not isinstance(message, str):
+                raise ValueError("message must be a string")
+            message = message.strip()
+            if len(message) > 2000:
+                raise ValueError("message exceeds maximum length of 2000")
+            if any(ord(ch) < 32 or ord(ch) == 127 for ch in message):
+                raise ValueError("message must not contain control characters")
         if nick == self._nick:
             raise ValueError("refusing to wake ourselves")
         if not self._transport.connected:

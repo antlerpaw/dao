@@ -89,6 +89,20 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaises(ConfigError):
             BridgeConfig.from_env({**GOOD_ENV, "XMPP_PORT": "70000"})
 
+    def test_config_rejects_wrong_types_controls_lengths_and_unknown_options(self):
+        cases = [
+            ({**GOOD_ENV, "XMPP_NICK": 7}, "text"),
+            ({**GOOD_ENV, "XMPP_HOST": "bad\nhost"}, "control"),
+            ({**GOOD_ENV, "XMPP_NICK": "n" * 1024}, "length"),
+            ({**GOOD_ENV, "XMPP_EXTRA": "x"}, "unknown"),
+            ({**GOOD_ENV, "XMPP_CONNECT_TIMEOUT_S": "nan"}, "finite"),
+            ({**GOOD_ENV, "XMPP_PASSWORD": ""}, "empty"),
+        ]
+        for env, expected in cases:
+            with self.subTest(expected=expected), self.assertRaises(ConfigError) as ctx:
+                BridgeConfig.from_env(env)
+            self.assertIn(expected, str(ctx.exception).lower())
+
     def test_redacted_hides_password(self):
         cfg = BridgeConfig.from_env(GOOD_ENV)
         self.assertEqual(cfg.redacted()["password"], "***")
@@ -216,6 +230,39 @@ class McpServerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(resp["error"]["code"], -32602)
         resp = await self.server.handle({"jsonrpc": "2.0", "id": 6, "method": "nope"})
         self.assertEqual(resp["error"]["code"], -32601)
+
+    async def test_malformed_request_types_and_unknown_fields_are_rejected(self):
+        cases = [
+            ([], "object"),
+            ({"jsonrpc": "1.0", "id": 1, "method": "ping"}, "jsonrpc"),
+            ({"jsonrpc": "2.0", "id": 1, "method": "ping", "extra": True}, "unknown"),
+            ({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": []}, "params"),
+            ({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "xmpp_wake", "arguments": []}}, "arguments"),
+        ]
+        for message, expected in cases:
+            with self.subTest(expected=expected):
+                response = await self.server.handle(message)
+                self.assertIn("error", response)
+                self.assertIn(expected, response["error"]["message"].lower())
+
+    async def test_wake_argument_validation(self):
+        bad_arguments = [
+            {"nick": "cwel", "extra": True},
+            {"nick": 3},
+            {"nick": "cwel\nnoise"},
+            {"nick": "n" * 1024},
+            {"nick": "cwel", "message": 2},
+            {"nick": "cwel", "message": "x" * 2001},
+            {"nick": "cwel", "message": "hello\x00world"},
+        ]
+        for arguments in bad_arguments:
+            with self.subTest(arguments=arguments):
+                response = await self.server.handle({
+                    "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+                    "params": {"name": "xmpp_wake", "arguments": arguments},
+                })
+                self.assertTrue(response["result"]["isError"] if "result" in response else False)
+        self.assertEqual(self.transport.sent, [])
 
 
 if __name__ == "__main__":
