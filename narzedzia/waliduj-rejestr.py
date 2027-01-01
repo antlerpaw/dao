@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -35,6 +36,66 @@ class Overdue:
     owner: str
     deadline: str
     days_overdue: int
+
+
+def registry_report(entries: list[Entry], today: date, *, limit: int = 10) -> dict:
+    """Build a stable operational summary of registry entries."""
+    closed = [entry for entry in entries if closed_entry(entry.status)]
+    open_entries = [entry for entry in entries if not closed_entry(entry.status)]
+    upcoming = []
+    without_iso_deadline = 0
+    for entry in open_entries:
+        match = DATE_RE.search(entry.deadline)
+        if not match:
+            without_iso_deadline += 1
+            continue
+        try:
+            due = date.fromisoformat(match.group(1))
+        except ValueError:
+            without_iso_deadline += 1
+            continue
+        if due >= today:
+            upcoming.append({
+                "source": str(entry.source), "line": entry.line,
+                "id": entry.identifier, "owner": entry.owner,
+                "deadline": due.isoformat(), "days_until": (due - today).days,
+            })
+    upcoming.sort(key=lambda item: (item["deadline"], item["id"], item["line"]))
+    by_status = Counter(entry.status.strip() for entry in entries)
+    by_owner = Counter(entry.owner.strip() for entry in entries if not cell_empty(entry.owner))
+    return {
+        "summary": {
+            "entry_count": len(entries), "closed_count": len(closed),
+            "open_count": len(open_entries), "overdue_count": len(overdue_entries(entries, today)),
+            "open_without_iso_deadline_count": without_iso_deadline,
+        },
+        "by_status": dict(sorted(by_status.items(), key=lambda item: item[0].casefold())),
+        "by_owner": dict(sorted(by_owner.items(), key=lambda item: item[0].casefold())),
+        "upcoming": upcoming[:limit],
+    }
+
+
+def format_registry_report(report: dict) -> str:
+    summary = report["summary"]
+    lines = [
+        f"Rejestr: {summary['entry_count']} wpisów; zamknięte {summary['closed_count']}; "
+        f"otwarte {summary['open_count']}; zaległe {summary['overdue_count']}; "
+        f"otwarte bez daty ISO {summary['open_without_iso_deadline_count']}.",
+        "Statusy:",
+    ]
+    lines.extend(f"- {status or '(pusty)'}: {count}" for status, count in report["by_status"].items())
+    lines.append("Właściciele:")
+    lines.extend(f"- {owner}: {count}" for owner, count in report["by_owner"].items())
+    lines.append("Najbliższe terminy:")
+    if report["upcoming"]:
+        lines.extend(
+            f"- {row['deadline']} ({row['days_until']} dni): {row['id']} — {row['owner']} "
+            f"({row['source']}:{row['line']})"
+            for row in report["upcoming"]
+        )
+    else:
+        lines.append("- brak")
+    return "\n".join(lines)
 
 
 def cell_empty(value: str) -> bool:
@@ -125,7 +186,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dzis", type=date.fromisoformat, default=date.today(), help="data odniesienia YYYY-MM-DD (domyślnie dziś)")
     parser.add_argument("--json", action="store_true", help="wypisz raport JSON dla narzędzi")
     parser.add_argument("--zaleglosci", action="store_true", help="pokaż otwarte wdrożenia po terminie; kod 1, gdy są zaległości")
+    parser.add_argument("--raport", action="store_true", help="pokaż podsumowanie statusów, właścicieli i najbliższych terminów")
+    parser.add_argument("--limit", type=int, default=10, help="maksymalna liczba terminów w raporcie (domyślnie 10)")
     args = parser.parse_args(argv)
+    if args.limit < 0:
+        parser.error("--limit musi być nieujemny")
     problems: list[str] = []
     found = 0
     all_entries: list[Entry] = []
@@ -133,10 +198,22 @@ def main(argv: list[str] | None = None) -> int:
         if not path.is_file():
             problems.append(f"{path}: nie znaleziono pliku")
             continue
-        entries, errors = parse_table(path, args.dzis, check_deadlines=not args.zaleglosci)
+        entries, errors = parse_table(path, args.dzis, check_deadlines=not args.zaleglosci and not args.raport)
         found += len(entries)
         all_entries.extend(entries)
         problems.extend(errors)
+    if args.raport:
+        if not found and not problems:
+            problems.append("Nie znaleziono tabeli wdrożeń z wymaganymi kolumnami.")
+        report = registry_report(all_entries, args.dzis, limit=args.limit)
+        report["errors"] = problems
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+        else:
+            print(format_registry_report(report))
+            for problem in problems:
+                print(f"Błąd: {problem}")
+        return 1 if problems else 0
     if args.zaleglosci:
         overdue = overdue_entries(all_entries, args.dzis)
         if args.json:

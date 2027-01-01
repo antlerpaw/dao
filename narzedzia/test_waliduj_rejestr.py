@@ -114,6 +114,39 @@ class RegistryValidatorTests(unittest.TestCase):
         self.assertEqual(report["overdue"], [])
         self.assertEqual(report["summary"]["overdue_count"], 0)
 
+    def test_registry_report_counts_statuses_owners_and_limits_upcoming(self):
+        body = (
+            "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 1 | A | zespół-a | 2027-01-03 | raport | ⏳ otwarte |\n"
+            "| 2 | B | zespół-a | 2027-01-02 | raport | ⏳ otwarte |\n"
+            "| 3 | C | zespół-b | 2026-12-30 | raport | ✅ gotowe |\n"
+            "| 4 | D | zespół-b | kolejka | raport | 🔄 w toku |\n"
+        )
+        result = self.run_cli(body, "--raport", "--json", "--limit", "1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["summary"], {
+            "entry_count": 4, "closed_count": 1, "open_count": 3,
+            "overdue_count": 0, "open_without_iso_deadline_count": 1,
+        })
+        self.assertEqual(report["by_owner"], {"zespół-a": 2, "zespół-b": 2})
+        self.assertEqual(len(report["upcoming"]), 1)
+        self.assertEqual(report["upcoming"][0]["id"], "2")
+
+    def test_registry_report_text_and_invalid_limit(self):
+        body = (
+            "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 1 | A | zespół | kolejka | raport | ⏳ |\n"
+        )
+        result = self.run_cli(body, "--raport")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("otwarte bez daty ISO 1", result.stdout)
+        self.assertIn("Najbliższe terminy:\n- brak", result.stdout)
+        invalid = self.run_cli(body, "--raport", "--limit", "-1")
+        self.assertEqual(invalid.returncode, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
