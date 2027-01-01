@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import sys
 from typing import TextIO
 
-from .bridge import Bridge, TransportError
+from .bridge import Bridge
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_INFO = {"name": "xmpp-mcp-bridge", "version": "0.1.0"}
@@ -74,6 +75,8 @@ class McpServer:
             return self._error(None, -32600, "request must be a JSON object")
         if message.get("jsonrpc") != "2.0":
             return self._error(message.get("id"), -32600, "jsonrpc must be '2.0'")
+        if "id" not in message and not isinstance(message.get("method"), str):
+            return self._error(None, -32600, "notification method must be a string")
         allowed = {"jsonrpc", "id", "method", "params"}
         unknown = set(message) - allowed
         if unknown:
@@ -82,13 +85,22 @@ class McpServer:
         msg_id = message.get("id")
         if not isinstance(method, str) or not method or len(method) > 128 or any(ord(c) < 32 or ord(c) == 127 for c in method):
             return self._error(msg_id, -32600, "method must be a non-empty string of at most 128 characters")
-        if "id" in message and (isinstance(msg_id, (dict, list, bool))):
+        if "id" in message and not (
+            msg_id is None
+            or isinstance(msg_id, str)
+            or (isinstance(msg_id, (int, float)) and not isinstance(msg_id, bool)
+                and (not isinstance(msg_id, float) or math.isfinite(msg_id)))
+        ):
             return self._error(None, -32600, "id must be a string, number, or null")
         params = message.get("params", {})
         if not isinstance(params, dict):
             return self._error(msg_id, -32602, "params must be an object")
 
         if method.startswith("notifications/"):
+            if "id" in message:
+                return self._error(msg_id, -32600, "notification must not include an id")
+            if params:
+                return self._error(None, -32602, "notification params are not supported")
             return None
         if method == "initialize":
             return self._result(
@@ -139,8 +151,17 @@ class McpServer:
                 )
             else:
                 return self._error(msg_id, -32602, f"unknown tool: {name}")
-        except (ValueError, TransportError) as exc:
+        except ValueError as exc:
             payload = {"ok": False, "error": str(exc)}
+            return self._result(
+                msg_id,
+                {
+                    "content": [{"type": "text", "text": json.dumps(payload)}],
+                    "isError": True,
+                },
+            )
+        except Exception:
+            payload = {"ok": False, "error": "operation failed"}
             return self._result(
                 msg_id,
                 {
@@ -175,7 +196,7 @@ class McpServer:
             line = await loop.run_in_executor(None, stdin.readline)
             if not line:
                 return
-            line = line.strip()
+            line = line.rstrip("\r\n")
             if not line:
                 continue
             if len(line) > MAX_MCP_LINE_LENGTH:
@@ -188,7 +209,10 @@ class McpServer:
                 stdout.write(json.dumps(self._error(None, -32700, "invalid JSON")) + "\n")
                 stdout.flush()
                 continue
-            response = await self.handle(message)
+            try:
+                response = await self.handle(message)
+            except Exception:
+                response = self._error(None, -32603, "internal error")
             if response is not None:
                 stdout.write(json.dumps(response) + "\n")
                 stdout.flush()

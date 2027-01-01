@@ -7,6 +7,7 @@ XMPP server and no credentials. The real transport lives in
 
 from __future__ import annotations
 
+import math
 import time
 from typing import Protocol
 
@@ -49,10 +50,29 @@ class Bridge:
         wake_cooldown_s: float = 60.0,
         clock=time.monotonic,
     ) -> None:
+        if not isinstance(muc_jid, str) or not muc_jid.strip():
+            raise ValueError("muc_jid must be non-empty text")
+        clean_nick = nick.strip() if isinstance(nick, str) else ""
+        if (
+            not clean_nick
+            or len(clean_nick) > 1023
+            or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in clean_nick)
+            or any(ch in clean_nick for ch in "@/")
+        ):
+            raise ValueError("nick must be a valid plain nick of at most 1023 characters")
+        if (
+            isinstance(wake_cooldown_s, bool)
+            or not isinstance(wake_cooldown_s, (int, float))
+            or not math.isfinite(wake_cooldown_s)
+            or wake_cooldown_s < 0
+        ):
+            raise ValueError("wake_cooldown_s must be a finite non-negative number")
+        if not callable(clock):
+            raise ValueError("clock must be callable")
         self._transport = transport
-        self._muc_jid = muc_jid
-        self._nick = nick
-        self._wake_cooldown_s = wake_cooldown_s
+        self._muc_jid = muc_jid.strip()
+        self._nick = nick.strip()
+        self._wake_cooldown_s = float(wake_cooldown_s)
         self._clock = clock
         self._started_at = clock()
         self._last_wake: dict[str, float] = {}
@@ -68,12 +88,23 @@ class Bridge:
             }
         try:
             latency_ms = await self._transport.ping()
-        except TransportError as exc:
+        except Exception as exc:
             return {
                 "ok": False,
                 "connected": True,
                 "muc": self._muc_jid,
                 "error": str(exc),
+            }
+        try:
+            latency_ms = float(latency_ms)
+        except (TypeError, ValueError, OverflowError):
+            latency_ms = math.nan
+        if not math.isfinite(latency_ms) or latency_ms < 0:
+            return {
+                "ok": False,
+                "connected": True,
+                "muc": self._muc_jid,
+                "error": "transport returned invalid ping latency",
             }
         return {
             "ok": True,
@@ -85,12 +116,17 @@ class Bridge:
 
     def status(self) -> dict:
         """Bridge and MUC presence status."""
+        occupants = self._transport.occupants()
+        if not isinstance(occupants, (list, tuple, set)) or any(not isinstance(item, str) for item in occupants):
+            occupants = []
+        now = self._clock()
+        uptime = now - self._started_at
         return {
             "connected": self._transport.connected,
             "muc": self._muc_jid,
             "nick": self._nick,
-            "occupants": sorted(self._transport.occupants()),
-            "uptime_s": round(self._clock() - self._started_at, 1),
+            "occupants": sorted(occupants),
+            "uptime_s": round(max(0.0, uptime), 1) if math.isfinite(uptime) else 0.0,
             "wake_cooldown_s": self._wake_cooldown_s,
         }
 
@@ -118,6 +154,13 @@ class Bridge:
             raise TransportError("not connected")
 
         now = self._clock()
+        if (
+            isinstance(now, bool)
+            or not isinstance(now, (int, float))
+            or not math.isfinite(now)
+        ):
+            raise TransportError("clock returned an invalid time")
+        now = float(now)
         last = self._last_wake.get(nick)
         if last is not None and now - last < self._wake_cooldown_s:
             retry_in = round(self._wake_cooldown_s - (now - last), 1)
@@ -131,12 +174,19 @@ class Bridge:
         body = f"wake: {nick}"
         if message:
             body += f" - {message.strip()}"
-        await self._transport.send_muc(body)
+        try:
+            await self._transport.send_muc(body)
+        except TransportError:
+            raise
+        except Exception as exc:
+            raise TransportError("failed to send wake message") from exc
         self._last_wake[nick] = now
+        occupants = self._transport.occupants()
+        present = isinstance(occupants, (list, tuple, set)) and nick in occupants
         return {
             "ok": True,
             "nick": nick,
             "muc": self._muc_jid,
-            "present": nick in self._transport.occupants(),
+            "present": present,
             "message": body,
         }

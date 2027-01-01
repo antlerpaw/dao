@@ -51,6 +51,8 @@ class BridgeConfig:
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "BridgeConfig":
         env = os.environ if env is None else env
+        if not isinstance(env, Mapping):
+            raise ConfigError("environment must be a mapping")
         for key in env:
             if not isinstance(key, str):
                 raise ConfigError("environment variable names must be text")
@@ -105,6 +107,38 @@ class BridgeConfig:
             connect_timeout_s=connect_timeout_s,
             wake_cooldown_s=wake_cooldown_s,
         )
+
+    def __post_init__(self) -> None:
+        # Keep direct construction as safe as environment parsing.
+        jid = _text(self.jid, "XMPP_JID", MAX_JID_LENGTH)
+        muc_jid = _text(self.muc_jid, "XMPP_MUC_JID", MAX_JID_LENGTH)
+        nick = _text(self.nick, "XMPP_NICK", MAX_NICK_LENGTH)
+        _text(self.password, "XMPP_PASSWORD", MAX_PASSWORD_LENGTH)
+        for label, value in (("XMPP_JID", jid), ("XMPP_MUC_JID", muc_jid)):
+            if "@" not in value or any(ch.isspace() for ch in value):
+                raise ConfigError(f"{label} does not look like a JID")
+        if any(ch.isspace() for ch in nick) or any(ch in nick for ch in "@/"):
+            raise ConfigError("XMPP_NICK must be a plain nick")
+        if self.host is not None:
+            _text(self.host, "XMPP_HOST", MAX_HOST_LENGTH)
+        if (
+            isinstance(self.port, bool)
+            or not isinstance(self.port, int)
+            or not 1 <= self.port <= 65535
+        ):
+            raise ConfigError("XMPP_PORT must be an integer from 1 to 65535")
+        for label, value, allow_zero in (
+            ("XMPP_CONNECT_TIMEOUT_S", self.connect_timeout_s, False),
+            ("XMPP_WAKE_COOLDOWN_S", self.wake_cooldown_s, True),
+        ):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise ConfigError(f"{label} must be a finite number")
+            if value < 0 or (value == 0 and not allow_zero):
+                raise ConfigError(f"{label} must be positive" + (" (zero is allowed)" if allow_zero else ""))
 
     def redacted(self) -> dict:
         """Config as a dict that is safe to log or print."""

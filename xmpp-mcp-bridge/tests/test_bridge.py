@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import io
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -108,6 +110,22 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(cfg.redacted()["password"], "***")
         self.assertNotIn("not-a-real-password", json.dumps(cfg.redacted()))
 
+    def test_non_string_optional_values_and_direct_construction_rejected(self):
+        for env in (
+            {**GOOD_ENV, "XMPP_HOST": None},
+            {**GOOD_ENV, "XMPP_PORT": True},
+            {**GOOD_ENV, "XMPP_WAKE_COOLDOWN_S": "-1"},
+            {**GOOD_ENV, "XMPP_CONNECT_TIMEOUT_S": "inf"},
+        ):
+            with self.subTest(env=env), self.assertRaises(ConfigError):
+                BridgeConfig.from_env(env)
+        for kwargs in (
+            {"port": True}, {"port": 0}, {"connect_timeout_s": math.inf},
+            {"wake_cooldown_s": -1}, {"host": "bad\nhost"},
+        ):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ConfigError):
+                BridgeConfig("a@b.org", "pw", "r@b.org", "nick", **kwargs)
+
 
 class BridgeTests(unittest.IsolatedAsyncioTestCase):
     async def test_ping_ok(self):
@@ -174,6 +192,28 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
         bridge, _ = make_bridge(FakeTransport(connected=False))
         with self.assertRaises(TransportError):
             await bridge.wake("cwel")
+
+    async def test_invalid_transport_values_are_reported_safely(self):
+        transport = FakeTransport(ping_ms=float("nan"))
+        bridge, _ = make_bridge(transport)
+        self.assertFalse((await bridge.ping())["ok"])
+        transport.ping_error = RuntimeError("private transport detail")
+        result = await bridge.ping()
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"], "private transport detail")
+
+    async def test_send_failure_is_transport_error_and_does_not_start_cooldown(self):
+        class BrokenSend(FakeTransport):
+            async def send_muc(self, body):
+                raise RuntimeError("internal detail")
+        bridge, _ = make_bridge(BrokenSend())
+        with self.assertRaisesRegex(TransportError, "failed to send"):
+            await bridge.wake("cwel")
+
+    async def test_constructor_rejects_invalid_cooldown_and_clock(self):
+        for value in (-1, float("nan"), True):
+            with self.assertRaises(ValueError):
+                Bridge(FakeTransport(), "room@example.org", "nick", value)
 
 
 class McpServerTests(unittest.IsolatedAsyncioTestCase):
@@ -263,6 +303,24 @@ class McpServerTests(unittest.IsolatedAsyncioTestCase):
                 })
                 self.assertTrue(response["result"]["isError"] if "result" in response else False)
         self.assertEqual(self.transport.sent, [])
+
+    async def test_jsonrpc_ids_and_notification_shapes(self):
+        for msg_id in (True, [], {}, float("nan")):
+            response = await self.server.handle({"jsonrpc": "2.0", "id": msg_id, "method": "ping"})
+            self.assertIn("error", response)
+            self.assertIsNone(response["id"])
+        response = await self.server.handle({"jsonrpc": "2.0", "id": 8, "method": "notifications/initialized"})
+        self.assertIn("error", response)
+        self.assertIn("id", response["error"]["message"])
+
+    async def test_stdio_recovers_from_malformed_and_oversized_lines(self):
+        source = io.StringIO("{bad json}\n" + "x" * 65537 + "\n" +
+                             '{"jsonrpc":"2.0","id":1,"method":"ping"}\n')
+        sink = io.StringIO()
+        await self.server.serve_stdio(source, sink)
+        responses = [json.loads(line) for line in sink.getvalue().splitlines()]
+        self.assertEqual([item["error"]["code"] for item in responses[:2]], [-32700, -32600])
+        self.assertEqual(responses[2]["result"], {})
 
 
 if __name__ == "__main__":
