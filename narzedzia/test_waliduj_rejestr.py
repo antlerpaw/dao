@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -43,6 +45,46 @@ class RegistryValidatorTests(unittest.TestCase):
         self.assertIn("brak kryterium done", joined)
         self.assertIn("zduplikowane ID 7", joined)
         self.assertIn("termin 2026-12-30 minął", joined)
+
+    def run_cli(self, body, *options):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "WDROZENIA.md"
+        path.write_text(body, encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "--dzis", "2027-01-01", *options, str(path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_json_report_has_stable_schema_for_success(self):
+        result = self.run_cli(
+            "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 1 | X | zespół | 2027-02-01 | raport | ✅ gotowe |\n",
+            "--json",
+        )
+        self.assertEqual(result.returncode, 0)
+        report = json.loads(result.stdout)
+        self.assertEqual(set(report), {"errors", "warnings", "summary"})
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(report["warnings"], [])
+        self.assertEqual(report["summary"], {"error_count": 0, "warning_count": 0, "entry_count": 1})
+
+    def test_json_report_includes_duplicate_error_and_keeps_failure_exit_code(self):
+        result = self.run_cli(
+            "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 7 | X | zespół | 2027-02-01 | raport | ⏳ |\n"
+            "| 7 | Y | zespół | 2027-03-01 | raport | ⏳ |\n",
+            "--json",
+        )
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        self.assertTrue(any("zduplikowane ID 7" in error for error in report["errors"]))
+        self.assertEqual(report["summary"]["error_count"], len(report["errors"]))
+        self.assertEqual(report["summary"]["entry_count"], 2)
 
 
 if __name__ == "__main__":

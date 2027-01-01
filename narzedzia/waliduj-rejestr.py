@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from dataclasses import dataclass
@@ -89,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Waliduje wymagane pola tabeli wdrożeń Markdown.")
     parser.add_argument("pliki", nargs="*", type=Path, default=[Path("WDROZENIA.md")], help="pliki Markdown z tabelą wdrożeń")
     parser.add_argument("--dzis", type=date.fromisoformat, default=date.today(), help="data odniesienia YYYY-MM-DD (domyślnie dziś)")
+    parser.add_argument("--json", action="store_true", help="wypisz raport JSON dla narzędzi")
     args = parser.parse_args(argv)
     problems: list[str] = []
     found = 0
@@ -101,6 +103,18 @@ def main(argv: list[str] | None = None) -> int:
         problems.extend(errors)
     if not found and not problems:
         problems.append("Nie znaleziono tabeli wdrożeń z wymaganymi kolumnami.")
+    if args.json:
+        report = {
+            "errors": problems,
+            "warnings": [],
+            "summary": {
+                "error_count": len(problems),
+                "warning_count": 0,
+                "entry_count": found,
+            },
+        }
+        print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+        return 1 if problems else 0
     if problems:
         print("Błędy walidacji rejestru:")
         for problem in problems:
