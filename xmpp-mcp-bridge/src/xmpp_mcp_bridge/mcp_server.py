@@ -48,6 +48,7 @@ TOOLS = [
 ]
 
 MAX_MCP_LINE_LENGTH = 65536
+MAX_JSON_NESTING_DEPTH = 64
 MAX_WAKE_MESSAGE_LENGTH = 2000
 MAX_WAKE_NICK_LENGTH = 1023
 
@@ -193,14 +194,28 @@ class McpServer:
         stdout = sys.stdout if stdout is None else stdout
         loop = asyncio.get_running_loop()
         while True:
-            line = await loop.run_in_executor(None, stdin.readline)
+            # Bound the initial read so an untrusted peer cannot make us allocate
+            # an arbitrarily large line before applying the frame limit.
+            line = await loop.run_in_executor(None, stdin.readline, MAX_MCP_LINE_LENGTH + 2)
             if not line:
                 return
+            has_newline = line.endswith("\n")
+            if not has_newline and len(line) > MAX_MCP_LINE_LENGTH:
+                await loop.run_in_executor(None, _discard_line, stdin)
+                stdout.write(json.dumps(self._error(None, -32600, "Żądanie przekracza maksymalny rozmiar ramki (65536 bajtów).")) + "\n")
+                stdout.flush()
+                continue
             line = line.rstrip("\r\n")
             if not line:
                 continue
-            if len(line) > MAX_MCP_LINE_LENGTH:
-                stdout.write(json.dumps(self._error(None, -32600, "request exceeds maximum line length")) + "\n")
+            if len(line.encode("utf-8")) > MAX_MCP_LINE_LENGTH:
+                if not has_newline:
+                    await loop.run_in_executor(None, _discard_line, stdin)
+                stdout.write(json.dumps(self._error(None, -32600, "Żądanie przekracza maksymalny rozmiar ramki (65536 bajtów).")) + "\n")
+                stdout.flush()
+                continue
+            if _exceeds_json_depth(line, MAX_JSON_NESTING_DEPTH):
+                stdout.write(json.dumps(self._error(None, -32700, "JSON przekracza maksymalną głębokość zagnieżdżenia (64).")) + "\n")
                 stdout.flush()
                 continue
             try:
@@ -216,3 +231,35 @@ class McpServer:
             if response is not None:
                 stdout.write(json.dumps(response) + "\n")
                 stdout.flush()
+
+
+def _discard_line(stdin: TextIO) -> None:
+    """Consume the remainder of an oversized frame without retaining it."""
+    while True:
+        chunk = stdin.readline(8192)
+        if not chunk or chunk.endswith("\n"):
+            return
+
+
+def _exceeds_json_depth(text: str, maximum: int) -> bool:
+    depth = 0
+    in_string = False
+    escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            if depth > maximum:
+                return True
+        elif char in "]}":
+            depth -= 1
+    return False

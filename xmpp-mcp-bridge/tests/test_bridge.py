@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from xmpp_mcp_bridge.bridge import Bridge, TransportError
 from xmpp_mcp_bridge.config import BridgeConfig, ConfigError
-from xmpp_mcp_bridge.mcp_server import McpServer
+from xmpp_mcp_bridge.mcp_server import MAX_JSON_NESTING_DEPTH, MAX_MCP_LINE_LENGTH, McpServer
 
 
 class FakeTransport:
@@ -321,6 +321,40 @@ class McpServerTests(unittest.IsolatedAsyncioTestCase):
         responses = [json.loads(line) for line in sink.getvalue().splitlines()]
         self.assertEqual([item["error"]["code"] for item in responses[:2]], [-32700, -32600])
         self.assertEqual(responses[2]["result"], {})
+
+    async def test_stdio_accepts_frame_at_byte_limit(self):
+        request = '{"jsonrpc":"2.0","id":1,"method":"ping"}'
+        frame = request + " " * (MAX_MCP_LINE_LENGTH - len(request))
+        self.assertEqual(len(frame.encode("utf-8")), MAX_MCP_LINE_LENGTH)
+        sink = io.StringIO()
+        await self.server.serve_stdio(io.StringIO(frame + "\n"), sink)
+        self.assertEqual(json.loads(sink.getvalue())["result"], {})
+
+    async def test_stdio_rejects_frame_over_byte_limit_in_polish(self):
+        request = '{"jsonrpc":"2.0","id":1,"method":"ping"}'
+        frame = request + " " * (MAX_MCP_LINE_LENGTH + 1 - len(request))
+        sink = io.StringIO()
+        await self.server.serve_stdio(io.StringIO(frame + "\n"), sink)
+        response = json.loads(sink.getvalue())
+        self.assertEqual(response["error"]["code"], -32600)
+        self.assertIn("rozmiar ramki", response["error"]["message"])
+
+    async def test_stdio_rejects_excessive_json_nesting(self):
+        nested = "[" * (MAX_JSON_NESTING_DEPTH + 1) + "0" + "]" * (MAX_JSON_NESTING_DEPTH + 1)
+        request = '{"jsonrpc":"2.0","id":1,"method":"ping","params":{"extra":' + nested + "}}"
+        sink = io.StringIO()
+        await self.server.serve_stdio(io.StringIO(request + "\n"), sink)
+        response = json.loads(sink.getvalue())
+        self.assertEqual(response["error"]["code"], -32700)
+        self.assertIn("głębokość zagnieżdżenia", response["error"]["message"])
+
+    async def test_stdio_preserves_normal_jsonrpc_frame_behavior(self):
+        request = '{"jsonrpc":"2.0","id":"unchanged","method":"ping"}'
+        sink = io.StringIO()
+        await self.server.serve_stdio(io.StringIO(request + "\n"), sink)
+        self.assertEqual(json.loads(sink.getvalue()), {
+            "jsonrpc": "2.0", "id": "unchanged", "result": {},
+        })
 
 
 if __name__ == "__main__":
