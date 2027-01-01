@@ -182,6 +182,29 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
         now[0] += 60
         self.assertTrue((await bridge.wake("cwel"))["ok"])
 
+    async def test_concurrent_wakes_for_same_nick_send_only_once(self):
+        entered_send = asyncio.Event()
+        release_send = asyncio.Event()
+
+        class SlowSend(FakeTransport):
+            async def send_muc(self, body):
+                entered_send.set()
+                await release_send.wait()
+                self.sent.append(body)
+
+        bridge, transport = make_bridge(SlowSend())
+        first = asyncio.create_task(bridge.wake("cwel"))
+        await entered_send.wait()
+        second = asyncio.create_task(bridge.wake("cwel"))
+        await asyncio.sleep(0)
+        release_send.set()
+        results = await asyncio.gather(first, second)
+
+        self.assertEqual(sum(result["ok"] for result in results), 1)
+        cooldowns = [result for result in results if not result["ok"]]
+        self.assertEqual(cooldowns[0]["error"], "wake cooldown")
+        self.assertEqual(transport.sent, ["wake: cwel"])
+
     async def test_wake_validation(self):
         bridge, _ = make_bridge()
         for bad in ("", "two words", "a@b.org", "osaka"):

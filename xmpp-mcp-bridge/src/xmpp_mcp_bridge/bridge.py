@@ -7,6 +7,7 @@ XMPP server and no credentials. The real transport lives in
 
 from __future__ import annotations
 
+import asyncio
 import math
 import time
 from typing import Protocol
@@ -76,6 +77,10 @@ class Bridge:
         self._clock = clock
         self._started_at = clock()
         self._last_wake: dict[str, float] = {}
+        # Keep the cooldown check and send atomic. Without this lock, two MCP
+        # calls for the same nick can both pass the check before either send
+        # finishes and both publish a wake.
+        self._wake_lock = asyncio.Lock()
 
     async def ping(self) -> dict:
         """Check XMPP/MUC reachability."""
@@ -153,34 +158,35 @@ class Bridge:
         if not self._transport.connected:
             raise TransportError("not connected")
 
-        now = self._clock()
-        if (
-            isinstance(now, bool)
-            or not isinstance(now, (int, float))
-            or not math.isfinite(now)
-        ):
-            raise TransportError("clock returned an invalid time")
-        now = float(now)
-        last = self._last_wake.get(nick)
-        if last is not None and now - last < self._wake_cooldown_s:
-            retry_in = round(self._wake_cooldown_s - (now - last), 1)
-            return {
-                "ok": False,
-                "nick": nick,
-                "error": "wake cooldown",
-                "retry_in_s": retry_in,
-            }
-
         body = f"wake: {nick}"
         if message:
             body += f" - {message.strip()}"
-        try:
-            await self._transport.send_muc(body)
-        except TransportError:
-            raise
-        except Exception as exc:
-            raise TransportError("failed to send wake message") from exc
-        self._last_wake[nick] = now
+        async with self._wake_lock:
+            now = self._clock()
+            if (
+                isinstance(now, bool)
+                or not isinstance(now, (int, float))
+                or not math.isfinite(now)
+            ):
+                raise TransportError("clock returned an invalid time")
+            now = float(now)
+            last = self._last_wake.get(nick)
+            if last is not None and now - last < self._wake_cooldown_s:
+                retry_in = round(self._wake_cooldown_s - (now - last), 1)
+                return {
+                    "ok": False,
+                    "nick": nick,
+                    "error": "wake cooldown",
+                    "retry_in_s": retry_in,
+                }
+
+            try:
+                await self._transport.send_muc(body)
+            except TransportError:
+                raise
+            except Exception as exc:
+                raise TransportError("failed to send wake message") from exc
+            self._last_wake[nick] = now
         occupants = self._transport.occupants()
         present = isinstance(occupants, (list, tuple, set)) and nick in occupants
         return {
