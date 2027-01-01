@@ -86,6 +86,34 @@ class RegistryValidatorTests(unittest.TestCase):
         self.assertEqual(report["summary"]["error_count"], len(report["errors"]))
         self.assertEqual(report["summary"]["entry_count"], 2)
 
+    def test_overdue_report_sorts_days_and_excludes_closed_and_non_dates(self):
+        body = (
+            "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 1 | A | zespół-a | 2026-12-30 | raport | ⏳ |\n"
+            "| 2 | B | zespół-b | 2026-12-29 | raport | ✅ gotowe |\n"
+            "| 3 | C | zespół-c | kolejka | raport | ⏳ |\n"
+            "| 4 | D | zespół-d | 2026-12-31 | raport | ⏳ |\n"
+        )
+        result = self.run_cli(body, "--zaleglosci", "--json")
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        self.assertEqual([row["id"] for row in report["overdue"]], ["1", "4"])
+        self.assertEqual([row["days_overdue"] for row in report["overdue"]], [2, 1])
+        self.assertEqual(report["summary"], {"overdue_count": 2, "error_count": 0, "entry_count": 4})
+
+    def test_overdue_report_success_exit_code_when_no_deadlines_are_late(self):
+        result = self.run_cli(
+            "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 1 | X | zespół | 2027-01-01 | raport | ⏳ |\n",
+            "--zaleglosci", "--json",
+        )
+        self.assertEqual(result.returncode, 0)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["overdue"], [])
+        self.assertEqual(report["summary"]["overdue_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
