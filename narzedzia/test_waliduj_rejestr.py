@@ -121,6 +121,25 @@ class RegistryValidatorTests(unittest.TestCase):
         self.assertIn("zduplikowane ID 7", joined)
         self.assertIn("termin 2026-12-30 minął", joined)
 
+    def test_truncated_rows_report_missing_required_fields_in_text_and_json(self):
+        body = ("| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+                "|---|---|---|---|---|---|\n"
+                "| 1 | Pełny | pex | 2027-02-01 | test | ✅ |\n"
+                "| 2 | Niepełny |\n")
+        for options in ((), ("--json",), ("--zaleglosci", "--json")):
+            with self.subTest(options=options):
+                result = self.run_cli(body, *options)
+                self.assertEqual(result.returncode, 1)
+                if "--json" in options:
+                    report = json.loads(result.stdout)
+                    self.assertEqual(report["summary"]["entry_count"], 2)
+                    errors = "\n".join(report["errors"])
+                else:
+                    errors = result.stdout
+                for message in ("brak właściciela", "brak terminu", "brak kryterium done"):
+                    self.assertIn(message, errors)
+                self.assertIn(":4: wpis 2", errors)
+
     def run_cli(self, body, *options):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

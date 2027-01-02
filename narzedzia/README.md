@@ -15,3 +15,5 @@ W polu opisowym używana jest pierwsza data ISO, także gdy oznacza początek pr
 Testy: `python3 -m unittest discover -s narzedzia -p 'test_*.py' -v`.
 
 Walidator odczytuje zapis `\|` jako pionową kreskę wewnątrz komórki tabeli. Każdy wskazany plik musi zawierać co najmniej jeden wpis w tabeli z wymaganymi kolumnami; brak wpisów jest błędem także w raporcie zaległości, dzięki czemu pominięty rejestr nie wygląda na sprawdzony.
+
+Walidacja zgłasza brak właściciela, terminu i kryterium done także wtedy, gdy wiersz pomija końcowe komórki tabeli. Raport zawiera plik i numer wiersza; opcja `--json` udostępnia błędy w formacie JSON.

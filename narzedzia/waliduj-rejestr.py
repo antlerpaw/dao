@@ -145,8 +145,8 @@ def parse_table(path: Path, today: date, *, check_deadlines: bool = True) -> tup
             continue
         if header is None or all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
             continue
-        if len(cells) < max(indexes.values(), default=0) + 1:
-            continue
+        # Markdown permits omitted trailing cells; treat them as empty fields.
+        cells.extend([""] * max(0, len(header) - len(cells)))
         ident = cells[indexes.get("#", 0)]
         if cell_empty(ident):
             continue
