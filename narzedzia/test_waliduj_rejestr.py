@@ -114,6 +114,52 @@ class RegistryValidatorTests(unittest.TestCase):
         self.assertEqual(report["overdue"], [])
         self.assertEqual(report["summary"]["overdue_count"], 0)
 
+    def test_owner_report_groups_only_overdue_open_entries(self):
+        body = (
+            "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 1 | A | zespół-b | 2026-12-31 | raport | ⏳ |\n"
+            "| 2 | B | zespół-a | 2026-12-30 | raport | ⏳ |\n"
+            "| 3 | C | zespół-a | 2026-12-29 | raport | ⏳ |\n"
+            "| 4 | D | zespół-a | 2026-12-01 | raport | ✅ |\n"
+            "| 5 | E | zespół-b | 2027-01-01 | raport | ⏳ |\n"
+            "| 6 | F | zespół-b | kolejka | raport | ⏳ |\n"
+        )
+        result = self.run_cli(body, "--wlasciciele", "--json")
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["summary"], {"overdue_count": 3, "owner_count": 2,
+                                              "entry_count": 6, "error_count": 0})
+        self.assertEqual([row["owner"] for row in report["owners"]], ["zespół-a", "zespół-b"])
+        self.assertEqual(report["owners"][0]["max_days_overdue"], 3)
+        self.assertEqual([row["id"] for row in report["owners"][0]["entries"]], ["3", "2"])
+        self.assertEqual(report["owners"][0]["entries"][0]["line"], 5)
+        self.assertEqual(report["errors"], [])
+        text = self.run_cli(body, "--wlasciciele")
+        self.assertEqual(text.returncode, 1)
+        self.assertIn("zespół-a: 2 zaległości", text.stdout)
+        self.assertIn("3: 2026-12-29, 3 dni po terminie", text.stdout)
+
+    def test_owner_report_empty_and_validation_errors(self):
+        header = ("| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+                  "|---|---|---|---|---|---|\n")
+        clean = self.run_cli(header + "| 1 | A | zespół | 2027-01-01 | raport | ⏳ |\n",
+                             "--wlasciciele", "--json")
+        self.assertEqual(clean.returncode, 0)
+        self.assertEqual(json.loads(clean.stdout)["owners"], [])
+        invalid = self.run_cli(header + "| 1 | A | - | 2026-12-30 | raport | ⏳ |\n",
+                               "--wlasciciele", "--json")
+        self.assertEqual(invalid.returncode, 1)
+        report = json.loads(invalid.stdout)
+        self.assertEqual(report["owners"][0]["owner"], "")
+        self.assertTrue(any("brak właściciela" in error for error in report["errors"]))
+        self.assertEqual(report["summary"]["error_count"], 1)
+        empty = self.run_cli("brak tabeli\n", "--wlasciciele", "--json")
+        self.assertEqual(empty.returncode, 1)
+        self.assertTrue(json.loads(empty.stdout)["errors"])
+        conflict = self.run_cli(header, "--wlasciciele", "--raport")
+        self.assertEqual(conflict.returncode, 2)
+
     def test_registry_report_counts_statuses_owners_and_limits_upcoming(self):
         body = (
             "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"

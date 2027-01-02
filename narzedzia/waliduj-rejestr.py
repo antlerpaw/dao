@@ -187,8 +187,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="wypisz raport JSON dla narzędzi")
     parser.add_argument("--zaleglosci", action="store_true", help="pokaż otwarte wdrożenia po terminie; kod 1, gdy są zaległości")
     parser.add_argument("--raport", action="store_true", help="pokaż podsumowanie statusów, właścicieli i najbliższych terminów")
+    parser.add_argument("--wlasciciele", action="store_true", help="pokaż zaległości według właściciela; kod 1, gdy są zaległości")
     parser.add_argument("--limit", type=int, default=10, help="maksymalna liczba terminów w raporcie (domyślnie 10)")
     args = parser.parse_args(argv)
+    if args.wlasciciele and (args.raport or args.zaleglosci):
+        parser.error("--wlasciciele nie można łączyć z --raport ani --zaleglosci")
     if args.limit < 0:
         parser.error("--limit musi być nieujemny")
     problems: list[str] = []
@@ -198,10 +201,45 @@ def main(argv: list[str] | None = None) -> int:
         if not path.is_file():
             problems.append(f"{path}: nie znaleziono pliku")
             continue
-        entries, errors = parse_table(path, args.dzis, check_deadlines=not args.zaleglosci and not args.raport)
+        entries, errors = parse_table(path, args.dzis, check_deadlines=not (args.zaleglosci or args.raport or args.wlasciciele))
         found += len(entries)
         all_entries.extend(entries)
         problems.extend(errors)
+    if args.wlasciciele:
+        if not found and not problems:
+            problems.append("Nie znaleziono tabeli wdrożeń z wymaganymi kolumnami.")
+        overdue = overdue_entries(all_entries, args.dzis)
+        grouped: dict[str, list[Overdue]] = {}
+        for item in overdue:
+            owner = item.owner.strip() if not cell_empty(item.owner) else ""
+            grouped.setdefault(owner, []).append(item)
+        owners = [
+            {"owner": owner, "overdue_count": len(items),
+             "max_days_overdue": max(item.days_overdue for item in items),
+             "entries": [
+                 {"source": str(item.source), "line": item.line, "id": item.identifier,
+                  "deadline": item.deadline, "days_overdue": item.days_overdue}
+                 for item in items
+             ]}
+            for owner, items in sorted(grouped.items(), key=lambda pair: (pair[0].casefold(), pair[0]))
+        ]
+        if args.json:
+            print(json.dumps({"owners": owners, "errors": problems,
+                              "summary": {"overdue_count": len(overdue), "owner_count": len(owners),
+                                          "entry_count": found, "error_count": len(problems)}},
+                             ensure_ascii=False, sort_keys=True))
+        else:
+            if not owners:
+                print("Brak zaległości według właścicieli.")
+            for owner in owners:
+                print(f"{owner['owner'] or '(brak właściciela)'}: {owner['overdue_count']} zaległości; "
+                      f"najstarsza {owner['max_days_overdue']} dni po terminie")
+                for item in owner["entries"]:
+                    print(f"- {item['id']}: {item['deadline']}, {item['days_overdue']} dni po terminie "
+                          f"({item['source']}:{item['line']})")
+            for problem in problems:
+                print(f"Błąd: {problem}")
+        return 1 if overdue or problems else 0
     if args.raport:
         if not found and not problems:
             problems.append("Nie znaleziono tabeli wdrożeń z wymaganymi kolumnami.")
