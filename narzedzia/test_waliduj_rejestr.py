@@ -16,6 +16,44 @@ SPEC.loader.exec_module(validator)
 
 
 class RegistryValidatorTests(unittest.TestCase):
+    def test_work_plan_groups_open_entries_and_respects_horizon(self):
+        body = (
+            "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 1 | Zaległe | pex | 2026-12-30 | raport | ⏳ |\n"
+            "| 2 | Na dziś | senis | 2027-01-01 | raport | ⏳ |\n"
+            "| 3 | Granica | pex | 2027-01-08 | raport | ⏳ |\n"
+            "| 4 | Później | pex | 2027-01-09 | raport | ⏳ |\n"
+            "| 5 | Bez daty | senis | kolejka | raport | ⏳ |\n"
+            "| 6 | Zamknięte | pex | 2026-01-01 | raport | ✅ |\n"
+        )
+        result = self.run_cli(body, "--plan", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual({key: [row["id"] for row in rows] for key, rows in report["groups"].items()},
+                         {"overdue": ["1"], "today": ["2"], "upcoming": ["3"], "without_date": ["5"]})
+        self.assertEqual(report["groups"]["overdue"][0]["days_until"], -2)
+        self.assertEqual(report["groups"]["today"][0]["title"], "Na dziś")
+        self.assertEqual(report["errors"], [])
+        text = self.run_cli(body, "--plan", "--dni", "0")
+        self.assertEqual(text.returncode, 0)
+        self.assertIn("Dzisiaj (1):", text.stdout)
+        self.assertIn("Nadchodzące (0):", text.stdout)
+        self.assertIn("Bez daty ISO (1):", text.stdout)
+
+    def test_work_plan_reports_invalid_data_and_rejects_conflicting_options(self):
+        body = ("| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+                "|---|---|---|---|---|---|\n"
+                "| 1 | X | pex | 2027-02-30 | raport | ⏳ |\n")
+        result = self.run_cli(body, "--plan", "--json")
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["groups"]["without_date"][0]["id"], "1")
+        self.assertTrue(any("nieprawidłowa data" in error for error in report["errors"]))
+        self.assertEqual(self.run_cli(body, "--plan", "--dni", "-1").returncode, 2)
+        self.assertEqual(self.run_cli(body, "--plan", "--raport").returncode, 2)
+        self.assertEqual(self.run_cli("brak tabeli\n", "--plan").returncode, 1)
+
     def parse(self, body):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

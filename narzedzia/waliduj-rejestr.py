@@ -26,6 +26,7 @@ class Entry:
     deadline: str
     done: str
     status: str
+    title: str = ""
 
 
 @dataclass
@@ -130,7 +131,7 @@ def parse_table(path: Path, today: date, *, check_deadlines: bool = True) -> tup
         ident = re.sub(r"[*`#]", "", ident).strip()
         owner, deadline = cells[indexes["właściciel"]], cells[indexes["termin"]]
         done, status = cells[indexes["kryterium done"]], cells[indexes["status"]]
-        entry = Entry(path, number, ident, owner, deadline, done, status)
+        entry = Entry(path, number, ident, owner, deadline, done, status, cells[indexes["wdrożenie"]])
         entries.append(entry)
         if ident in seen:
             errors.append(f"{path}:{number}: zduplikowane ID {ident} (pierwszy wpis: linia {seen[ident]})")
@@ -180,6 +181,35 @@ def overdue_entries(entries: list[Entry], today: date) -> list[Overdue]:
     return sorted(overdue, key=lambda item: (-item.days_overdue, item.deadline, item.identifier, item.line))
 
 
+def work_plan(entries: list[Entry], today: date, days: int) -> dict:
+    """Group open work by deadline, including entries without a usable date."""
+    groups = {key: [] for key in ("overdue", "today", "upcoming", "without_date")}
+    for entry in entries:
+        if closed_entry(entry.status):
+            continue
+        match = DATE_RE.search(entry.deadline)
+        try:
+            due = date.fromisoformat(match.group(1)) if match else None
+        except ValueError:
+            due = None
+        row = {"source": str(entry.source), "line": entry.line, "id": entry.identifier,
+               "title": entry.title, "owner": entry.owner, "deadline": entry.deadline}
+        if due is None:
+            groups["without_date"].append(row)
+        elif due < today:
+            row.update(date=due.isoformat(), days_until=(due - today).days)
+            groups["overdue"].append(row)
+        elif due == today:
+            row.update(date=due.isoformat(), days_until=0)
+            groups["today"].append(row)
+        elif (due - today).days <= days:
+            row.update(date=due.isoformat(), days_until=(due - today).days)
+            groups["upcoming"].append(row)
+    for rows in groups.values():
+        rows.sort(key=lambda row: (row.get("date", ""), row["source"], row["line"], row["id"]))
+    return groups
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Waliduje wymagane pola tabeli wdrożeń Markdown.")
     parser.add_argument("pliki", nargs="*", type=Path, default=[Path("WDROZENIA.md")], help="pliki Markdown z tabelą wdrożeń")
@@ -188,8 +218,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--zaleglosci", action="store_true", help="pokaż otwarte wdrożenia po terminie; kod 1, gdy są zaległości")
     parser.add_argument("--raport", action="store_true", help="pokaż podsumowanie statusów, właścicieli i najbliższych terminów")
     parser.add_argument("--wlasciciele", action="store_true", help="pokaż zaległości według właściciela; kod 1, gdy są zaległości")
+    parser.add_argument("--plan", action="store_true", help="pokaż plan otwartych wdrożeń według terminów")
+    parser.add_argument("--dni", type=int, default=7, help="liczba nadchodzących dni w planie (domyślnie 7)")
     parser.add_argument("--limit", type=int, default=10, help="maksymalna liczba terminów w raporcie (domyślnie 10)")
     args = parser.parse_args(argv)
+    if args.plan and (args.raport or args.zaleglosci or args.wlasciciele):
+        parser.error("--plan nie można łączyć z innymi trybami raportu")
+    if args.dni < 0:
+        parser.error("--dni musi być nieujemne")
     if args.wlasciciele and (args.raport or args.zaleglosci):
         parser.error("--wlasciciele nie można łączyć z --raport ani --zaleglosci")
     if args.limit < 0:
@@ -201,10 +237,28 @@ def main(argv: list[str] | None = None) -> int:
         if not path.is_file():
             problems.append(f"{path}: nie znaleziono pliku")
             continue
-        entries, errors = parse_table(path, args.dzis, check_deadlines=not (args.zaleglosci or args.raport or args.wlasciciele))
+        entries, errors = parse_table(path, args.dzis, check_deadlines=not (args.zaleglosci or args.raport or args.wlasciciele or args.plan))
         found += len(entries)
         all_entries.extend(entries)
         problems.extend(errors)
+    if args.plan:
+        if not found and not problems:
+            problems.append("Nie znaleziono tabeli wdrożeń z wymaganymi kolumnami.")
+        groups = work_plan(all_entries, args.dzis, args.dni)
+        report = {"date": args.dzis.isoformat(), "days": args.dni, "groups": groups, "errors": problems}
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+        else:
+            print(f"Plan na {args.dzis.isoformat()}; nadchodzące dni: {args.dni}.")
+            for key, label in (("overdue", "Po terminie"), ("today", "Dzisiaj"),
+                               ("upcoming", "Nadchodzące"), ("without_date", "Bez daty ISO")):
+                print(f"{label} ({len(groups[key])}):")
+                for row in groups[key]:
+                    print(f"- {row['id']}: {row['title']} — {row['owner']}; {row['deadline']} "
+                          f"({row['source']}:{row['line']})")
+            for problem in problems:
+                print(f"Błąd: {problem}")
+        return 1 if problems else 0
     if args.wlasciciele:
         if not found and not problems:
             problems.append("Nie znaleziono tabeli wdrożeń z wymaganymi kolumnami.")
