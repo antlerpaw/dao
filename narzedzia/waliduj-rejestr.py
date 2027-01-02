@@ -241,9 +241,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--raport", action="store_true", help="pokaż podsumowanie statusów, właścicieli i najbliższych terminów")
     parser.add_argument("--wlasciciele", action="store_true", help="pokaż zaległości według właściciela; kod 1, gdy są zaległości")
     parser.add_argument("--plan", action="store_true", help="pokaż plan otwartych wdrożeń według terminów")
+    parser.add_argument("--wlasciciel", help="pokaż w planie wpisy o dokładnie takim właścicielu (bez rozróżniania wielkości liter)")
     parser.add_argument("--dni", type=int, default=7, help="liczba nadchodzących dni w planie (domyślnie 7)")
     parser.add_argument("--limit", type=int, default=10, help="maksymalna liczba terminów w raporcie (domyślnie 10)")
     args = parser.parse_args(argv)
+    if args.wlasciciel is not None and (not args.plan or not args.wlasciciel.strip()):
+        parser.error("--wlasciciel wymaga --plan i niepustej wartości")
     if args.plan and (args.raport or args.zaleglosci or args.wlasciciele):
         parser.error("--plan nie można łączyć z innymi trybami raportu")
     if args.dni < 0:
@@ -268,7 +271,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.plan:
         if not found and not problems:
             problems.append("Nie znaleziono tabeli wdrożeń z wymaganymi kolumnami.")
-        groups = work_plan(all_entries, args.dzis, args.dni)
+        selected_entries = all_entries
+        if args.wlasciciel is not None:
+            owner = args.wlasciciel.strip().casefold()
+            selected_entries = [entry for entry in all_entries if entry.owner.strip().casefold() == owner]
+        groups = work_plan(selected_entries, args.dzis, args.dni)
         report = {"date": args.dzis.isoformat(), "days": args.dni, "groups": groups, "errors": problems}
         if args.json:
             print(json.dumps(report, ensure_ascii=False, sort_keys=True))

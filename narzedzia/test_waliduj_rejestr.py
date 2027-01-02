@@ -16,6 +16,23 @@ SPEC.loader.exec_module(validator)
 
 
 class RegistryValidatorTests(unittest.TestCase):
+    def test_plan_filters_owner_but_validates_all_entries(self):
+        body = ("| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+                "|---|---|---|---|---|---|\n"
+                "| 1 | A | Pex | 2027-01-01 | test | ⏳ |\n"
+                "| 2 | B | senis | 2027-02-30 | test | ⏳ |\n"
+                "| 3 | C | pex i senis | 2027-01-01 | test | ⏳ |\n")
+        result = self.run_cli(body, "--plan", "--wlasciciel", " pEx ", "--json")
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        self.assertEqual([row["id"] for row in report["groups"]["today"]], ["1"])
+        self.assertTrue(any("nieprawidłowa data" in error for error in report["errors"]))
+        empty = self.run_cli(body.replace("2027-02-30", "2027-02-28"), "--plan", "--wlasciciel", "brak", "--json")
+        self.assertEqual(empty.returncode, 0)
+        self.assertTrue(all(not rows for rows in json.loads(empty.stdout)["groups"].values()))
+        self.assertEqual(self.run_cli(body, "--wlasciciel", "pex").returncode, 2)
+        self.assertEqual(self.run_cli(body, "--plan", "--wlasciciel", "  ").returncode, 2)
+
     def test_each_input_file_must_contain_entries_in_overdue_report(self):
         with tempfile.TemporaryDirectory() as directory:
             valid = Path(directory) / "valid.md"
