@@ -16,6 +16,43 @@ SPEC.loader.exec_module(validator)
 
 
 class RegistryValidatorTests(unittest.TestCase):
+    def test_each_input_file_must_contain_entries_in_overdue_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            valid = Path(directory) / "valid.md"
+            missing = Path(directory) / "missing-table.md"
+            valid.write_text("| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+                             "|---|---|---|---|---|---|\n"
+                             "| 1 | Praca | pex | 2027-02-01 | test | ⏳ |\n", encoding="utf-8")
+            missing.write_text("Brak tabeli\n", encoding="utf-8")
+            result = subprocess.run([sys.executable, str(SCRIPT), "--zaleglosci", "--json",
+                                     "--dzis", "2027-01-01", str(valid), str(missing)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["summary"]["entry_count"], 1)
+            self.assertEqual(report["summary"]["error_count"], 1)
+            self.assertIn(str(missing), report["errors"][0])
+
+    def test_escaped_pipes_keep_fields_in_their_columns(self):
+        body = ("| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"
+                "|---|---|---|---|---|---|\n"
+                r"| 1 | pex \| senis | pex | 2026-12-30 | test \| raport | ⏳ |" "\n"
+                r"| 2 | Zamknięte | senis | 2026-12-30 | test | ✅ |" "\n")
+        result = self.run_cli(body, "--plan", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(len(report["groups"]["overdue"]), 1)
+        row = report["groups"]["overdue"][0]
+        self.assertEqual((row["id"], row["title"], row["owner"], row["date"]),
+                         ("1", "pex | senis", "pex", "2026-12-30"))
+
+    def test_split_row_distinguishes_escaped_and_unescaped_pipes(self):
+        self.assertEqual(validator.split_row(r"| a\|b | c |"), ["a|b", "c"])
+        self.assertEqual(validator.split_row(r"| a\\| b |"), [r"a\\", "b"])
+        self.assertEqual(validator.split_row(r"| a | b\|"), ["a", "b|"])
+        self.assertEqual(validator.split_row("| a | |"), ["a", ""])
+
     def test_work_plan_groups_open_entries_and_respects_horizon(self):
         body = (
             "| # | Wdrożenie | Właściciel | Termin | Kryterium done | Status |\n"

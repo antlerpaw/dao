@@ -104,6 +104,28 @@ def cell_empty(value: str) -> bool:
     return not cleaned or cleaned in EMPTY
 
 
+def split_row(line: str) -> list[str]:
+    """Split a Markdown table row, preserving escaped pipes inside cells."""
+    row = line.strip()
+    if row.startswith("|"):
+        row = row[1:]
+    cells: list[str] = []
+    cell: list[str] = []
+    backslashes = 0
+    for char in row:
+        if char == "|" and backslashes % 2 == 0:
+            cells.append("".join(cell).strip())
+            cell = []
+        else:
+            if char == "|":
+                cell.pop()  # The last backslash escapes this pipe.
+            cell.append(char)
+        backslashes = backslashes + 1 if char == "\\" else 0
+    if cell or not row.endswith("|") or backslashes % 2:
+        cells.append("".join(cell).strip())
+    return cells
+
+
 def parse_table(path: Path, today: date, *, check_deadlines: bool = True) -> tuple[list[Entry], list[str]]:
     entries: list[Entry] = []
     errors: list[str] = []
@@ -115,7 +137,7 @@ def parse_table(path: Path, today: date, *, check_deadlines: bool = True) -> tup
     for number, line in enumerate(lines, 1):
         if not line.strip().startswith("|"):
             continue
-        cells = [part.strip() for part in line.strip().strip("|").split("|")]
+        cells = split_row(line)
         normalized = [re.sub(r"[*`_]", "", value).strip().lower() for value in cells]
         if {"wdrożenie", "właściciel", "termin", "kryterium done", "status"}.issubset(normalized):
             header = normalized
@@ -238,6 +260,8 @@ def main(argv: list[str] | None = None) -> int:
             problems.append(f"{path}: nie znaleziono pliku")
             continue
         entries, errors = parse_table(path, args.dzis, check_deadlines=not (args.zaleglosci or args.raport or args.wlasciciele or args.plan))
+        if not entries and not errors:
+            problems.append(f"{path}: nie znaleziono wpisów w tabeli wdrożeń z wymaganymi kolumnami")
         found += len(entries)
         all_entries.extend(entries)
         problems.extend(errors)

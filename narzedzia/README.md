@@ -13,3 +13,5 @@ Plan grupuje otwarte wpisy na zaległe, przypadające dziś, nadchodzące w poda
 W polu opisowym używana jest pierwsza data ISO, także gdy oznacza początek pracy, a nie termin końcowy. Plan jest wskazówką do przeglądu: oryginalne pole terminu pozostaje widoczne przy każdym wpisie.
 
 Testy: `python3 -m unittest discover -s narzedzia -p 'test_*.py' -v`.
+
+Walidator odczytuje zapis `\|` jako pionową kreskę wewnątrz komórki tabeli. Każdy wskazany plik musi zawierać co najmniej jeden wpis w tabeli z wymaganymi kolumnami; brak wpisów jest błędem także w raporcie zaległości, dzięki czemu pominięty rejestr nie wygląda na sprawdzony.
